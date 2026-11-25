@@ -58,7 +58,10 @@
                             {% for q in POM_quotes %}
                             <li class="list-group-item">
                                 <div class="col-xl-12">
-                                    <div class="card text-center h-150 rounded-4 border-2">{{q.content}}</div>
+                                    <div class="card text-center h-150 rounded-4 border-2">{{q.content}}
+                                    <a href="http://localhost:8000/quote/{{q.quote_id}}">Go to quote</a>
+                                    </div>
+
                                 </div>
                             </li>
                             {% endfor %}
@@ -79,6 +82,7 @@
                             <figcaption class="blockquote-footer">
                                 {{rand.author}}
                             </figcaption>
+                            <a href="http://localhost:8000/quote/{{rand.quote_id}}" class="btn btn-outline-primary btn-sm rounded-4">Go to quote</a>
                         </figure>
                     </div>
                 </div>

@@ -31,14 +31,24 @@ templates = Jinja2Templates(directory="templates")
 
 @app.get("/quote/{quote_id}", response_class=HTMLResponse)
 async def quote(request: Request, quote_id: int):
-    quote = await functions.getQuote(quote_id)
-    relateds = await functions.getRelated(quote)
+    quote_exists = await functions.quoteExistsFromID(quote_id)
+    print(quote_exists)
 
-    return templates.TemplateResponse(
-        request,
-        "quote.html",
-        {"title": "quote", "quote": quote, "related": relateds, "quote_id": quote_id},
-    )
+    if quote_exists:
+        quote = await functions.getQuote(quote_id)
+        relateds = await functions.getRelated(quote)
+        return templates.TemplateResponse(
+            request,
+            "quote.html",
+            {"title": "quote", "quote": quote, "related": relateds, "quote_id": quote_id},
+        )
+    else:
+        print("quote doesnt exist")
+        return RedirectResponse(
+            '/home',
+            status_code=int(302)
+
+        )
 
 
 @app.post("/submit", response_class=HTMLResponse)
@@ -49,7 +59,6 @@ async def submit(request: Request, author: Annotated[str, Form()], quote: Annota
 
     if not await functions.quoteExists(quote, author):
         user_id = request.session["user_id"]
-        print(user_id)
         new_id = await functions.appendToQuote(author, quote, quote_date, context, user_id)
         return RedirectResponse(
             '/quote/' + str(new_id),
@@ -72,6 +81,7 @@ async def home(request: Request):
     user_id = request.session["user_id"]
     username = await functions.getUsernameFromID(user_id)
     print(rand_quote)
+    print(quotes_from_pom)
     return templates.TemplateResponse(
         request,
         "home.html",
@@ -141,18 +151,12 @@ async def signin(request: Request, username: Annotated[str, Form()], password1: 
         )
     else:
         password_hash = hashlib.sha256(password1.encode()).hexdigest()
-        session = databaseConnector.get_session()
-        sql_query = "INSERT INTO users(username, password_hash) VALUES (:username, :password_hash)"
-        stmt = text(sql_query)
-        session.execute(stmt, {"username": username, "password_hash": password_hash})
-        session.commit()
-        print(f"{username} created!!")
+        await functions.createUser(password_hash, username)
         return RedirectResponse(
             '/login',
             status_code=int(302)
 
         )
-
 
 @app.get("/logout", response_class=HTMLResponse)
 async def logout(request: Request):
@@ -163,29 +167,14 @@ async def logout(request: Request):
         status_code = int(302)
     )
 
-
-
-
-@app.get("/results/{search}", response_class=HTMLResponse)
-async def home(request: Request, search: str):
-    results = await functions.searchQuotes(search)
-    print(results)
-
-    return templates.TemplateResponse(
-        request,
-        "search_results.html",
-        {"title": "All quotes", "quotes": results},
-    )
-
-
 @app.post("/search", response_class=HTMLResponse)
-async def submit(request: Request, search: Annotated[str, Form()]):
+async def searchbox(request: Request, search: Annotated[str, Form()]):
     print(search)
     quotes = await functions.searchQuotes(search)
     return templates.TemplateResponse(
         request,
         "search_results.html",
-        {"title": "All quotes", "quotes": quotes},
+        {"quotes": quotes},
     )
 
 
@@ -208,6 +197,7 @@ async def all_quotes(request: Request):
 
 @app.post("/delete", response_class=HTMLResponse)
 async def delete(request: Request, quote_id: Annotated[str, Form()]):
+    print(f"quote id: {quote_id} requested to be deleted")
     if await functions.quoteExistsFromID(quote_id):
         confirmation = await functions.removeQuote(quote_id)
         print(confirmation)

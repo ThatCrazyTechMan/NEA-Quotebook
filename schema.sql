@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS users(user_id uuid DEFAULT gen_random_uuid() PRIMARY 
                    password_hash VARCHAR(64) NOT NULL);
 
 
-CREATE TABLE IF NOT EXISTS quote (id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY NOT NULL,
+CREATE TABLE IF NOT EXISTS quote (quote_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY NOT NULL,
                     author VARCHAR(50) NOT NULL,
                     content VARCHAR(512),
                     quote_date DATE,

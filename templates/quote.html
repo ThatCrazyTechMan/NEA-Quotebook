@@ -26,7 +26,6 @@
         <div class="row">
             <div class="col-12">
                 <figure>
-
                     <blockquote class="blockquote fst-italic" style="font-size: 50pt">
                         "{{ quote.content }}"
                     </blockquote>
@@ -43,7 +42,8 @@
         </div>
         <div class="col-2 py-4">
             <form action="/delete" method="POST">
-                <button type="submit" name="{{quote_id}}" id="{{quote_id}}" class="btn btn-outline-danger btn-sm rounded-4">Delete quote</button>
+                <input type="hidden" name="quote_id" value="{{ quote_id }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-4">Delete quote</button>
             </form>
         </div>
     </div>
