@@ -264,3 +264,76 @@ async def createUser(password_hash: str, username: str):
         print(f"{username} created!!")
     except SQLAlchemyError as e:
         logging.error(f"Error creating user in DB: {e}")
+
+
+async def likeQuote(quote_id, user_id):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "INSERT INTO likes(quote_id, user_id) VALUES (:quote_id, :user_id)"
+        stmt = text(sql_query)
+        session.execute(stmt, {"quote_id": quote_id, "user_id": user_id})
+        session.commit()
+        return f"quote {quote_id} liked by user id: {user_id}"
+    except SQLAlchemyError as e:
+        logging.error(f"Error liking quote in DB: {e}")
+
+async def getLikeCount(quote_id):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT COUNT(*) FROM likes WHERE quote_id = :quote_id"
+        stmt = text(sql_query)
+        num_likes_results = session.execute(stmt, {"quote_id": quote_id})
+        num_likes = num_likes_results.scalar_one()
+        return num_likes
+    except SQLAlchemyError as e:
+        logging.error(f"Error fetching like count in DB: {e}")
+
+async def getLikers(quote_id):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT user_id FROM likes WHERE quote_id = :quote_id"
+        stmt = text(sql_query)
+        user_id_results = session.execute(stmt, {"quote_id": quote_id})
+        user_ids = user_id_results.all()
+        return user_ids
+    except SQLAlchemyError as e:
+        logging.error(f"Error fetching likers for quote in DB: {e}")
+
+
+async def isLiked(quote_id, user_id):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT COUNT(*) FROM likes WHERE user_id = :user_id AND quote_id = :quote_id"
+        stmt = text(sql_query)
+        isLikedCount_results = session.execute(stmt, {"user_id": user_id, "quote_id": quote_id})
+        isLikedCount = isLikedCount_results.scalar_one()
+        if isLikedCount != 0:
+            return True
+        else:
+            return False
+    except SQLAlchemyError as e:
+        logging.error(f"Error checking if quote is liked in DB: {e}")
+
+async def getPOM():
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT quote.author FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.author ORDER BY COUNT(*) DESC LIMIT 1"
+        stmt = text(sql_query)
+        POM_results = session.execute(stmt)
+        POM = POM_results.scalar()
+        return POM
+    except SQLAlchemyError as e:
+        logging.error(f"Error checking if quote is liked in DB: {e}")
+        return None
+
+async def getMostLiked():
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT quote.quote_id, quote.content FROM quote JOIN likes ON quote.quote_id = likes.quote_id GROUP BY quote.quote_id ORDER BY COUNT(*) DESC, quote.quote_id LIMIT 5"
+        stmt = text(sql_query)
+        most_liked_results = session.execute(stmt)
+        most_liked = most_liked_results.all()
+        return most_liked
+    except SQLAlchemyError as e:
+        logging.error(f"Error fetching most liked quotes from DB: {e}")
+        return None

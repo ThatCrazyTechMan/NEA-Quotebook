@@ -18,6 +18,7 @@ from sqlalchemy import text, Row
 import hashlib
 from starlette.middleware.sessions import SessionMiddleware
 import functions
+import uuid
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -37,10 +38,11 @@ async def quote(request: Request, quote_id: int):
     if quote_exists:
         quote = await functions.getQuote(quote_id)
         relateds = await functions.getRelated(quote)
+        likes = await functions.getLikeCount(quote_id)
         return templates.TemplateResponse(
             request,
             "quote.html",
-            {"title": "quote", "quote": quote, "related": relateds, "quote_id": quote_id},
+            {"title": "quote", "quote": quote, "related": relateds, "quote_id": quote_id, "likes": likes},
         )
     else:
         print("quote doesnt exist")
@@ -75,17 +77,18 @@ async def submit(request: Request, author: Annotated[str, Form()], quote: Annota
 @app.get("/home", response_class=HTMLResponse)
 async def home(request: Request):
     rand_quote = await functions.getRandomQuote()
-    person_of_month = await functions.getRandomAuthor()
+    person_of_month = await functions.getPOM()
     quotes_from_pom = await functions.getQuoteFromAuthor(person_of_month)
+
+    most_liked = await functions.getMostLiked()
+    print(f"5 most liked quotes: {most_liked}")
 
     user_id = request.session["user_id"]
     username = await functions.getUsernameFromID(user_id)
-    print(rand_quote)
-    print(quotes_from_pom)
     return templates.TemplateResponse(
         request,
         "home.html",
-        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username},
+        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked},
     )
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
@@ -205,6 +208,34 @@ async def delete(request: Request, quote_id: Annotated[str, Form()]):
             '/all-quotes',
             status_code=int(302)
         )
+    else:
+        print("Quote doesn't exist")
+        return RedirectResponse(
+            '/home',
+            status_code=int(302)
+        )
+
+
+@app.post("/like", response_class=HTMLResponse)
+async def like(request: Request, quote_id: Annotated[str, Form()]):
+    print(f"quote id: {quote_id} requested to be liked")
+    if await functions.quoteExistsFromID(quote_id):
+        user_id = uuid.UUID(request.session["user_id"])
+        print(user_id)
+        print(await functions.isLiked(quote_id, user_id))
+        if not await functions.isLiked(quote_id, user_id):
+            confirmation = await functions.likeQuote(quote_id, user_id)
+            print(f"confirmation is: {confirmation}")
+            return RedirectResponse(
+                '/quote/' + str(quote_id),
+                status_code=int(302)
+            )
+        else:
+            print("Quote has already been liked")
+            return RedirectResponse(
+                '/quote/' + str(quote_id),
+                status_code=int(302)
+            )
     else:
         print("Quote doesn't exist")
         return RedirectResponse(

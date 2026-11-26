@@ -89,14 +89,23 @@
                 <div class="card rounded-4 border-2">
                     <div class="card-title; text-center"><h4 class="p-2">Top 5 liked quotes</h4></div>
                     <div class="card-body">
-                        <h1>Quotes do not have likes yet</h1>
+                        <ul class="list-group list-group-flush">
+                            {% for m in most_liked %}
+                            <li class="list-group-item">
+                                <div class="col-xl-12">
+                                    <p class="text-truncate mb-2">{{ m.content }}</p>
+                                    <a href="/quote/{{ m.quote_id }}">Go to quote</a>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
                     </div>
                 </div>
             </div>
             <!-- End of div 2 -->
             <!-- Start of div 3-->
             <div class="col-md-6 d-grid gap-4">
-                <div class="card rounded-4 border-2 h-70">
+                <div class="card rounded-4 border-2 h-75 justify-content">
                     <div class="card-title text-center"><h4 class="p-2">Submit a quote</h4></div>
                     <div class="card-body">
                         <form action="http://localhost:8000/submit" method="POST">

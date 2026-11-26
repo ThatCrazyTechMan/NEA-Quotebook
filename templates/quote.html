@@ -40,11 +40,22 @@
                 <p class="text-end" style="font-size: 20pt">- {{quote.author}}</p>
             </div>
         </div>
-        <div class="col-2 py-4">
-            <form action="/delete" method="POST">
+        <div class="row">
+            <div class="py-4">
+            <div>
+                <form action="/delete" method="POST">
+                    <input type="hidden" name="quote_id" value="{{ quote_id }}">
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-4">Delete quote</button>
+                </form>
+            </div>
+            <div class="py-4">
+                <h2>Likes: {{ likes }}</h2>
+            </div>
+            <form action="/like" method="POST">
                 <input type="hidden" name="quote_id" value="{{ quote_id }}">
-                <button type="submit" class="btn btn-outline-danger btn-sm rounded-4">Delete quote</button>
+                <button type="submit" class="btn btn-outline-success btn-sm rounded-4">Like quote</button>
             </form>
+                </div>
         </div>
     </div>
     <div class="row mt-auto">
