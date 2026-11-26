@@ -1,0 +1,195 @@
+2026-11-11 09:05:09,623 - root - ERROR - Error checking if quote exists in DB: (psycopg2.errors.UndefinedColumn) column "quote_id" does not exist
+LINE 1: SELECT COUNT(*) FROM quote WHERE quote_id = '1'
+                                         ^
+
+[SQL: SELECT COUNT(*) FROM quote WHERE quote_id = %(quote_id)s]
+[parameters: {'quote_id': '1'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-11 09:05:31,939 - root - ERROR - Error checking if quote exists in DB: (psycopg2.errors.UndefinedColumn) column "quote_id" does not exist
+LINE 1: SELECT COUNT(*) FROM quote WHERE quote_id = '5'
+                                         ^
+
+[SQL: SELECT COUNT(*) FROM quote WHERE quote_id = %(quote_id)s]
+[parameters: {'quote_id': '5'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-19 12:12:44,943 - root - ERROR - Error checking if quote exists in DB: (psycopg2.errors.UndefinedColumn) column "quote_id" does not exist
+LINE 1: SELECT quote_id FROM quote WHERE content = 'Aww man, I''ve e...
+               ^
+
+[SQL: SELECT quote_id FROM quote WHERE content = %(content)s AND author = %(author)s]
+[parameters: {'content': "Aww man, I've eaten so many of these, my blood will turn red soon", 'author': 'Sonny Thurner'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-19 12:13:00,778 - root - ERROR - Error checking if quote exists in DB: (psycopg2.errors.UndefinedColumn) column "quote_id" does not exist
+LINE 1: SELECT COUNT(*) FROM quote WHERE quote_id = '8'
+                                         ^
+
+[SQL: SELECT COUNT(*) FROM quote WHERE quote_id = %(quote_id)s]
+[parameters: {'quote_id': '8'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-22 16:43:46,651 - root - ERROR - Error checking if quote exists in DB: (psycopg2.errors.UndefinedColumn) column "quote_id" does not exist
+LINE 1: SELECT quote_id FROM quote WHERE content = 'I''ve never had ...
+               ^
+
+[SQL: SELECT quote_id FROM quote WHERE content = %(content)s AND author = %(author)s]
+[parameters: {'content': "I've never had watermelon before ", 'author': 'Mathew Gilbert'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-22 18:12:00,868 - root - ERROR - Error checking if quote exists in DB: No row was found when one was required
+2026-11-22 18:19:16,135 - root - ERROR - Error removing quote from DB: (psycopg2.errors.SyntaxError) syntax error at or near "*"
+LINE 1: DELETE * FROM quote WHERE quote_id = '10'
+               ^
+
+[SQL: DELETE * FROM quote WHERE quote_id = %(quote_id)s]
+[parameters: {'quote_id': '10'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-22 18:29:27,323 - root - ERROR - Duplicate quotes found, quote ID = 11
+2026-11-22 18:30:33,670 - root - ERROR - Duplicate quotes found, quote ID = 11
+2026-11-22 18:31:40,974 - root - ERROR - Duplicate quotes found, quote ID = 11
+2026-11-22 18:38:55,019 - root - ERROR - Duplicate quotes found, quote ID = 11
+2026-11-22 18:41:27,404 - root - ERROR - Error removing quote from DB: (psycopg2.errors.SyntaxError) syntax error at or near "*"
+LINE 1: DELETE * FROM quote WHERE quote_id = '10'
+               ^
+
+[SQL: DELETE * FROM quote WHERE quote_id = %(quote_id)s]
+[parameters: {'quote_id': '10'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-22 18:43:15,587 - root - ERROR - Error removing quote from DB: (psycopg2.errors.SyntaxError) syntax error at or near "*"
+LINE 1: DELETE * FROM quote WHERE quote_id = '10'
+               ^
+
+[SQL: DELETE * FROM quote WHERE quote_id = %(quote_id)s]
+[parameters: {'quote_id': '10'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-23 11:42:16,268 - root - ERROR - Error checking if quote exists in DB: No row was found when one was required
+2026-11-25 22:47:56,518 - root - ERROR - Error liking quote in DB: (psycopg2.errors.InvalidTextRepresentation) invalid input syntax for type integer: "56fe71fd-ae59-419f-94bc-d67602414ed1"
+LINE 1: INSERT INTO likes VALUES ('7', '56fe71fd-ae59-419f-94bc-d676...
+                                       ^
+
+[SQL: INSERT INTO likes VALUES (%(quote_id)s, %(user_id)s)]
+[parameters: {'quote_id': '7', 'user_id': '56fe71fd-ae59-419f-94bc-d67602414ed1'}]
+(Background on this error at: https://sqlalche.me/e/21/9h9h)
+2026-11-25 22:48:17,634 - root - ERROR - Error liking quote in DB: (psycopg2.errors.InvalidTextRepresentation) invalid input syntax for type integer: "56fe71fd-ae59-419f-94bc-d67602414ed1"
+LINE 1: INSERT INTO likes VALUES ('7', '56fe71fd-ae59-419f-94bc-d676...
+                                       ^
+
+[SQL: INSERT INTO likes VALUES (%(quote_id)s, %(user_id)s)]
+[parameters: {'quote_id': '7', 'user_id': '56fe71fd-ae59-419f-94bc-d67602414ed1'}]
+(Background on this error at: https://sqlalche.me/e/21/9h9h)
+2026-11-25 22:48:55,315 - root - ERROR - Error liking quote in DB: (psycopg2.errors.InvalidTextRepresentation) invalid input syntax for type integer: "56fe71fd-ae59-419f-94bc-d67602414ed1"
+LINE 1: INSERT INTO likes VALUES ('7', '56fe71fd-ae59-419f-94bc-d676...
+                                       ^
+
+[SQL: INSERT INTO likes VALUES (%(quote_id)s, %(user_id)s)]
+[parameters: {'quote_id': '7', 'user_id': '56fe71fd-ae59-419f-94bc-d67602414ed1'}]
+(Background on this error at: https://sqlalche.me/e/21/9h9h)
+2026-11-25 23:04:32,154 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-25 23:05:06,963 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:36:36,598 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:36:36,803 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:36:46,539 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:36:46,746 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:36:54,246 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:36:54,435 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:37:08,707 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:37:08,956 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:37:48,375 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:37:48,463 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:37:55,925 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:37:56,013 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:38:47,790 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:38:47,878 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:43:02,334 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:43:02,718 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:43:37,224 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.SyntaxError) syntax error at or near "FROM"
+LINE 1: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_i...
+                              ^
+
+[SQL: SELECT quote.user_id, FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:43:37,315 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:46:12,443 - root - ERROR - Error fetching username with ID from DB: (psycopg2.ProgrammingError) can't adapt type 'Row'
+[SQL: SELECT username FROM users WHERE user_id = %(user_id)s]
+[parameters: {'user_id': (UUID('56fe71fd-ae59-419f-94bc-d67602414ed1'),)}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:46:12,636 - root - ERROR - Error fetching quote with author from DB: (psycopg2.ProgrammingError) can't adapt type 'Row'
+[SQL: SELECT * FROM quote WHERE user_id = %(user_id)s]
+[parameters: {'user_id': (UUID('56fe71fd-ae59-419f-94bc-d67602414ed1'),)}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:53:34,322 - root - ERROR - Error fetching quote with author from DB: (psycopg2.errors.UndefinedColumn) column "username" does not exist
+LINE 1: SELECT * FROM quote WHERE username = 'kabirmarathe'
+                                  ^
+
+[SQL: SELECT * FROM quote WHERE username = %(username)s]
+[parameters: {'username': 'kabirmarathe'}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:55:11,745 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.GroupingError) column "quote.author" must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: SELECT quote.author FROM likes JOIN quote ON likes.quote_id ...
+               ^
+
+[SQL: SELECT quote.author FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:55:11,854 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required
+2026-11-26 09:55:11,941 - root - ERROR - Error fetching quote with author from DB: (psycopg2.errors.UndefinedColumn) column "username" does not exist
+LINE 1: SELECT * FROM quote WHERE username = NULL
+                                  ^
+
+[SQL: SELECT * FROM quote WHERE username = %(username)s]
+[parameters: {'username': None}]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:56:27,975 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.GroupingError) column "quote.author" must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: SELECT quote.author FROM likes JOIN quote ON likes.quote_id ...
+               ^
+
+[SQL: SELECT quote.author FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 09:57:58,351 - root - ERROR - Error checking if quote is liked in DB: (psycopg2.errors.GroupingError) column "quote.author" must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: SELECT quote.author FROM likes JOIN quote ON likes.quote_id ...
+               ^
+
+[SQL: SELECT quote.author FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.user_id ORDER BY COUNT(*) DESC LIMIT 1]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 11:03:52,236 - root - ERROR - Error fetching most liked quotes from DB: (psycopg2.errors.UndefinedColumn) column "qu" does not exist
+LINE 1: SELECT quote.quote_id, quote.content, qu FROM quote JOIN lik...
+                                              ^
+
+[SQL: SELECT quote.quote_id, quote.content, qu FROM quote JOIN likes ON quote.quote_id = likes.quote_id GROUP BY quote.quote_id ORDER BY COUNT(*) DESC, quote.quote_id LIMIT 5]
+(Background on this error at: https://sqlalche.me/e/21/f405)
