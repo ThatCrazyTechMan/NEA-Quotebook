@@ -20,6 +20,7 @@ from starlette.middleware.sessions import SessionMiddleware
 import functions
 import uuid
 
+# FastAPI App for Quotebook
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.add_middleware(
