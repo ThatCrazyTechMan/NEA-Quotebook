@@ -193,3 +193,4 @@ LINE 1: SELECT quote.quote_id, quote.content, qu FROM quote JOIN lik...
 
 [SQL: SELECT quote.quote_id, quote.content, qu FROM quote JOIN likes ON quote.quote_id = likes.quote_id GROUP BY quote.quote_id ORDER BY COUNT(*) DESC, quote.quote_id LIMIT 5]
 (Background on this error at: https://sqlalche.me/e/21/f405)
+2026-11-26 21:32:18,618 - root - ERROR - Error fetching username with ID from DB: No row was found when one was required

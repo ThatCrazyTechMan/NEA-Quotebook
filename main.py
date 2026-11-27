@@ -33,7 +33,6 @@ templates = Jinja2Templates(directory="templates")
 @app.get("/quote/{quote_id}", response_class=HTMLResponse)
 async def quote(request: Request, quote_id: int):
     quote_exists = await functions.quoteExistsFromID(quote_id)
-    print(quote_exists)
 
     if quote_exists:
         quote = await functions.getQuote(quote_id)
@@ -45,7 +44,6 @@ async def quote(request: Request, quote_id: int):
             {"title": "quote", "quote": quote, "related": relateds, "quote_id": quote_id, "likes": likes},
         )
     else:
-        print("quote doesnt exist")
         return RedirectResponse(
             '/home',
             status_code=int(302)
@@ -81,7 +79,6 @@ async def home(request: Request):
     quotes_from_pom = await functions.getQuoteFromAuthor(person_of_month)
 
     most_liked = await functions.getMostLiked()
-    print(f"5 most liked quotes: {most_liked}")
 
     user_id = request.session["user_id"]
     username = await functions.getUsernameFromID(user_id)
@@ -101,7 +98,6 @@ async def home(request: Request):
 @app.get("/login", response_class=HTMLResponse)
 async def login(request: Request):
     rand_quote = await functions.getRandomQuote()
-    print(rand_quote)
     return templates.TemplateResponse(
         request,
         "login.html",
@@ -110,7 +106,6 @@ async def login(request: Request):
 
 @app.post("/user", response_class=HTMLResponse)
 async def user(request: Request, username: Annotated[str, Form()]):
-    print(f"{username} tried logging in!!")
     user_count = await functions.checkIfUserExists(username)
     if user_count == 0:
         return templates.TemplateResponse(
@@ -131,7 +126,6 @@ async def signin(request: Request, username: Annotated[str, Form()], password: A
     user = await functions.findUserFromUsernameAndPasswordHash(password_hash, username)
 
     if user is not None:
-        print(f"{username} logged in!!")
         request.session["user_id"] = str(await functions.getUser_IDFromUsername(username))
         return RedirectResponse(
             '/home',
@@ -164,7 +158,6 @@ async def signin(request: Request, username: Annotated[str, Form()], password1: 
 @app.get("/logout", response_class=HTMLResponse)
 async def logout(request: Request):
     request.session["user_id"] = None
-    print("User id cleared from session")
     return RedirectResponse(
         "/login",
         status_code = int(302)
@@ -172,7 +165,6 @@ async def logout(request: Request):
 
 @app.post("/search", response_class=HTMLResponse)
 async def searchbox(request: Request, search: Annotated[str, Form()]):
-    print(search)
     quotes = await functions.searchQuotes(search)
     return templates.TemplateResponse(
         request,
@@ -200,16 +192,20 @@ async def all_quotes(request: Request):
 
 @app.post("/delete", response_class=HTMLResponse)
 async def delete(request: Request, quote_id: Annotated[str, Form()]):
-    print(f"quote id: {quote_id} requested to be deleted")
+    user_id = request.session["user_id"]
     if await functions.quoteExistsFromID(quote_id):
-        confirmation = await functions.removeQuote(quote_id)
-        print(confirmation)
-        return RedirectResponse(
-            '/all-quotes',
-            status_code=int(302)
-        )
+        if await functions.isAdmin(user_id):
+            confirmation = await functions.removeQuote(quote_id)
+            return RedirectResponse(
+                '/admin',
+                status_code=int(302)
+            )
+        else:
+            return RedirectResponse(
+                '/home',
+                status_code=int(302)
+            )
     else:
-        print("Quote doesn't exist")
         return RedirectResponse(
             '/home',
             status_code=int(302)
@@ -218,26 +214,36 @@ async def delete(request: Request, quote_id: Annotated[str, Form()]):
 
 @app.post("/like", response_class=HTMLResponse)
 async def like(request: Request, quote_id: Annotated[str, Form()]):
-    print(f"quote id: {quote_id} requested to be liked")
     if await functions.quoteExistsFromID(quote_id):
         user_id = uuid.UUID(request.session["user_id"])
-        print(user_id)
-        print(await functions.isLiked(quote_id, user_id))
         if not await functions.isLiked(quote_id, user_id):
             confirmation = await functions.likeQuote(quote_id, user_id)
-            print(f"confirmation is: {confirmation}")
             return RedirectResponse(
                 '/quote/' + str(quote_id),
                 status_code=int(302)
             )
         else:
-            print("Quote has already been liked")
             return RedirectResponse(
                 '/quote/' + str(quote_id),
                 status_code=int(302)
             )
     else:
-        print("Quote doesn't exist")
+        return RedirectResponse(
+            '/home',
+            status_code=int(302)
+        )
+
+
+@app.get("/admin", response_class=HTMLResponse)
+async def admin(request: Request):
+    user_id = request.session["user_id"]
+    if await functions.isAdmin(user_id):
+        return templates.TemplateResponse(
+            request,
+            "admin.html",
+            {"title": "Admin", "quotes": await functions.getAllQuotes()},
+        )
+    else:
         return RedirectResponse(
             '/home',
             status_code=int(302)

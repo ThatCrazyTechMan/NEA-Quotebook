@@ -314,6 +314,22 @@ async def isLiked(quote_id, user_id):
     except SQLAlchemyError as e:
         logging.error(f"Error checking if quote is liked in DB: {e}")
 
+async def unlikeQuote(user_id, quote_id):
+    try:
+        if await isLiked(quote_id, user_id):
+            session = databaseConnector.get_session()
+            sql_query = ""
+            stmt = text(sql_query)
+            user_type_results = session.execute(stmt, {"user_id": user_id})
+            user_type = user_type_results.scalar()
+            if str(user_type) == "admin":
+                return True
+            else:
+                return False
+    except SQLAlchemyError as e:
+        logging.error(f"Error getting type of user from user ID from DB: {e}")
+        return False
+
 async def getPOM():
     try:
         session = databaseConnector.get_session()
@@ -337,3 +353,21 @@ async def getMostLiked():
     except SQLAlchemyError as e:
         logging.error(f"Error fetching most liked quotes from DB: {e}")
         return None
+
+async def isAdmin(user_id):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT type FROM users WHERE user_id = :user_id"
+        stmt = text(sql_query)
+        user_type_results = session.execute(stmt, {"user_id": user_id})
+        user_type = user_type_results.scalar()
+        if str(user_type) == "admin":
+            return True
+        else:
+            return False
+    except SQLAlchemyError as e:
+        logging.error(f"Error getting type of user from user ID from DB: {e}")
+        return False
+
+
+

@@ -42,13 +42,6 @@
         </div>
         <div class="row">
             <div class="py-4">
-            <div>
-                <form action="/delete" method="POST">
-                    <input type="hidden" name="quote_id" value="{{ quote_id }}">
-                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-4">Delete quote</button>
-                </form>
-            </div>
-            <div class="py-4">
                 <h2>Likes: {{ likes }}</h2>
             </div>
             <form action="/like" method="POST">
