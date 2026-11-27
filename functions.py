@@ -5,7 +5,6 @@ from sqlalchemy.exc import SQLAlchemyError
 import logging
 
 logging.basicConfig(level=logging.INFO,
-                    filename='quotebook.log',
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
                     )
 
@@ -22,6 +21,8 @@ async def getQuoteFromAuthor(author):
     except SQLAlchemyError as e:
         logging.error(f"Error from getting quotes from author from DB: {e}")
         return None
+    finally:
+        session.close()
 
 
 async def getRandomAuthor():
@@ -35,6 +36,8 @@ async def getRandomAuthor():
     except SQLAlchemyError as e:
         logging.error(f"Error from getting random author from DB: {e}")
         return None
+    finally:
+            session.close()
 
 
 async def getRandomQuote():
@@ -48,6 +51,8 @@ async def getRandomQuote():
     except SQLAlchemyError as e:
         logging.error(f"Error from getting random quote from DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def appendToQuote(author, quote, quote_date, context, user_id):
     try:
@@ -61,6 +66,8 @@ async def appendToQuote(author, quote, quote_date, context, user_id):
     except SQLAlchemyError as e:
         logging.error(f"Error adding quote to DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def quoteExists(content, author):
     try:
@@ -82,6 +89,8 @@ async def quoteExists(content, author):
     except SQLAlchemyError as e:
         logging.error(f"Error checking if quote exists in DB: {e}")
         return False
+    finally:
+            session.close()
 
 async def quoteExistsFromID(quote_id):
     try:
@@ -97,6 +106,8 @@ async def quoteExistsFromID(quote_id):
     except SQLAlchemyError as e:
         logging.error(f"Error checking if quote exists from ID in DB: {e}")
         return False
+    finally:
+            session.close()
 
 
 async def searchQuotes(search):
@@ -111,6 +122,8 @@ async def searchQuotes(search):
     except SQLAlchemyError as e:
         logging.error(f"Error searching quotes from DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def getRelated(quote):
     try:
@@ -123,6 +136,8 @@ async def getRelated(quote):
     except SQLAlchemyError as e:
         logging.error(f"Error getting related quotes from DB: {e}")
         return None
+    finally:
+            session.close()
 
 
 async def getQuote(quote_id):
@@ -136,6 +151,8 @@ async def getQuote(quote_id):
     except SQLAlchemyError as e:
         logging.error(f"Error fetching quote with id from DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def getQuoteFromAuthor(author):
     try:
@@ -148,6 +165,8 @@ async def getQuoteFromAuthor(author):
     except SQLAlchemyError as e:
         logging.error(f"Error fetching quote with author from DB: {e}")
         return None
+    finally:
+            session.close()
 
 
 async def getRandomAuthor():
@@ -161,6 +180,8 @@ async def getRandomAuthor():
     except SQLAlchemyError as e:
         logging.error(f"Error fetching random author from DB: {e}")
         return None
+    finally:
+            session.close()
 
 
 async def getUsernameFromID(user_id):
@@ -174,6 +195,8 @@ async def getUsernameFromID(user_id):
     except SQLAlchemyError as e:
         logging.error(f"Error fetching username with ID from DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def getUser_IDFromUsername(username):
     try:
@@ -186,6 +209,8 @@ async def getUser_IDFromUsername(username):
     except SQLAlchemyError as e:
         logging.error(f"Error fetching user ID with username from DB: {e}")
         return None
+    finally:
+            session.close()
 
 
 
@@ -200,6 +225,8 @@ async def getRandomQuote():
     except SQLAlchemyError as e:
         logging.error(f"Error fetching random quote from DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def getAllQuotes():
     try:
@@ -212,6 +239,8 @@ async def getAllQuotes():
     except SQLAlchemyError as e:
         logging.error(f"Error fetching all quotes from DB: {e}")
         return None
+    finally:
+            session.close()
 
 
 
@@ -226,6 +255,8 @@ async def checkIfUserExists(username: str):
     except SQLAlchemyError as e:
         logging.error(f"Error checking if user exists from DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def findUserFromUsernameAndPasswordHash(password_hash: str, username: str):
     try:
@@ -238,6 +269,8 @@ async def findUserFromUsernameAndPasswordHash(password_hash: str, username: str)
     except SQLAlchemyError as e:
         logging.error(f"Error finding user from username and password hash from DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def removeQuote(quote_id):
     try:
@@ -251,6 +284,8 @@ async def removeQuote(quote_id):
         logging.error(f"Error removing quote from DB: {e}")
         session.rollback()
         return f"Quote of ID: '{quote_id}' failed to remove"
+    finally:
+            session.close()
 
 
 
@@ -264,6 +299,8 @@ async def createUser(password_hash: str, username: str):
         print(f"{username} created!!")
     except SQLAlchemyError as e:
         logging.error(f"Error creating user in DB: {e}")
+    finally:
+            session.close()
 
 
 async def likeQuote(quote_id, user_id):
@@ -276,6 +313,8 @@ async def likeQuote(quote_id, user_id):
         return f"quote {quote_id} liked by user id: {user_id}"
     except SQLAlchemyError as e:
         logging.error(f"Error liking quote in DB: {e}")
+    finally:
+            session.close()
 
 async def getLikeCount(quote_id):
     try:
@@ -287,6 +326,8 @@ async def getLikeCount(quote_id):
         return num_likes
     except SQLAlchemyError as e:
         logging.error(f"Error fetching like count in DB: {e}")
+    finally:
+            session.close()
 
 async def getLikers(quote_id):
     try:
@@ -298,6 +339,8 @@ async def getLikers(quote_id):
         return user_ids
     except SQLAlchemyError as e:
         logging.error(f"Error fetching likers for quote in DB: {e}")
+    finally:
+            session.close()
 
 
 async def isLiked(quote_id, user_id):
@@ -313,6 +356,8 @@ async def isLiked(quote_id, user_id):
             return False
     except SQLAlchemyError as e:
         logging.error(f"Error checking if quote is liked in DB: {e}")
+    finally:
+            session.close()
 
 async def unlikeQuote(user_id, quote_id):
     try:
@@ -329,6 +374,8 @@ async def unlikeQuote(user_id, quote_id):
     except SQLAlchemyError as e:
         logging.error(f"Error getting type of user from user ID from DB: {e}")
         return False
+    finally:
+            session.close()
 
 async def getPOM():
     try:
@@ -341,6 +388,8 @@ async def getPOM():
     except SQLAlchemyError as e:
         logging.error(f"Error checking if quote is liked in DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def getMostLiked():
     try:
@@ -353,6 +402,8 @@ async def getMostLiked():
     except SQLAlchemyError as e:
         logging.error(f"Error fetching most liked quotes from DB: {e}")
         return None
+    finally:
+            session.close()
 
 async def isAdmin(user_id):
     try:
@@ -368,6 +419,8 @@ async def isAdmin(user_id):
     except SQLAlchemyError as e:
         logging.error(f"Error getting type of user from user ID from DB: {e}")
         return False
+    finally:
+            session.close()
 
 
 

@@ -1,36 +1,31 @@
-import sqlalchemy
+import os
+ 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy_utils import database_exists, create_database
-from database_Settings import postgresql as settings
-
-
-
-
-def get_engine(username, password, host, port, database):
-    url = sqlalchemy.engine.URL.create("postgresql+psycopg2", username=username, password=password, host=host, port=port, database=database)
-    if not database_exists(url):
-        create_database(url)
-
-    engine = create_engine(url, pool_size=10, echo=False)
-    return engine
-
-def get_engine_from_settings():
-    keys = ["username", "password", "host", "port", "database"]
-    if not all(key in keys for key in settings.keys()):
-        raise Exception("Invalid settings")
-
-    return get_engine(settings["username"],
-                    settings["password"],
-                    settings["host"],
-                    settings["port"],
-                    settings["database"])
-
+ 
+# Created once, when this module is first imported, and shared by every request.
+# The container's Postgres runs with max_connections=10 (3 reserved for superusers),
+# so pool_size + max_overflow is kept at 7.
+engine = create_engine(
+    os.environ["DATABASE_URL"],
+    pool_size=5,
+    max_overflow=2,
+    pool_pre_ping=True,
+    echo=False,
+)
+ 
+# Factory for sessions, also created once.
+SessionLocal = sessionmaker(bind=engine)
+ 
+ 
 def get_session():
-    engine = get_engine_from_settings()
-    session = sessionmaker(bind=engine)
-    return session()
+    """Return a new, short-lived session that borrows a connection from the shared pool."""
+    return SessionLocal()
+ 
 
-session = get_session()
+
+
+
+
 
 
