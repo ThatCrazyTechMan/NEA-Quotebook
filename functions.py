@@ -438,4 +438,16 @@ async def isLoggedIn(request):
     return isLoggedIn
 
 
-
+async def getAllUsers():
+     try:
+         session = databaseConnector.get_session()
+         sql_query = "SELECT username FROM users"
+         stmt = text(sql_query)
+         users_results = session.execute(stmt)
+         users = users_results.all()
+         return users
+     except SQLAlchemyError as e:
+         logging.error(f"Error getting type of user from user ID from DB: {e}")
+         return False
+     finally:
+             session.close()

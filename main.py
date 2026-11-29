@@ -256,10 +256,14 @@ async def like(request: Request, quote_id: Annotated[str, Form()]):
 async def admin(request: Request):
     user_id = request.session["user_id"]
     if await functions.isAdmin(user_id):
+
+        all_quotes = await functions.getAllQuotes()
+        all_users = await functions.getAllUsers()
+
         return templates.TemplateResponse(
             request,
             "admin.html",
-            {"title": "Admin", "quotes": await functions.getAllQuotes()},
+            {"title": "Admin", "quotes": all_quotes, "users": all_users},
         )
     else:
         return RedirectResponse(
