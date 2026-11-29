@@ -26,29 +26,31 @@
         <div class="row">
             <div class="col-12">
                 <figure>
-                    <blockquote class="blockquote fst-italic" style="font-size: 50pt">
-                        "{{ quote.content }}"
+                    <blockquote class="blockquote fst-italic">
+                        <h1>"{{ quote.content }}"</h1>
                     </blockquote>
                 </figure>
             </div>
         </div>
         <div class="row">
-            <div class="col-6">
-                <h4 class="fst-italic"> {{quote.context}} </h4>
+            <div class="col">
+                <h6 class="fst-italic"> {{quote.context}} </h6>
             </div>
-            <div class="col-6">
-                <p class="text-end" style="font-size: 20pt">- {{quote.author}}</p>
+            <div class="col">
+                <h4 class="text-end">- {{quote.author}}</h4>
             </div>
         </div>
-        <div class="row">
-            <div class="py-4">
-                <h2>Likes: {{ likes }}</h2>
+        <div class="row py-4">
+            <div class="col d-flex align-items-center gap-3">
+                <span></span>
+                <b>Likes: {{ likes }}</b>
+                <span>
+                    <form action="/like" method="POST" class="d-flex">
+                        <input type="hidden" name="quote_id" value="{{ quote_id }}">
+                        <button type="submit" class="btn btn-outline-success btn-sm rounded-4">Like quote</button>
+                    </form>
             </div>
-            <form action="/like" method="POST">
-                <input type="hidden" name="quote_id" value="{{ quote_id }}">
-                <button type="submit" class="btn btn-outline-success btn-sm rounded-4">Like quote</button>
-            </form>
-                </div>
+        </div>
         </div>
     </div>
     <div class="row mt-auto">
