@@ -294,6 +294,8 @@ async def removeQuote(quote_id):
 
 
 
+
+
 async def createUser(password_hash: str, username: str):
     try:
         session = databaseConnector.get_session()
