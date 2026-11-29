@@ -275,6 +275,11 @@ async def findUserFromUsernameAndPasswordHash(password_hash: str, username: str)
 async def removeQuote(quote_id):
     try:
         session = databaseConnector.get_session()
+        sql_query = "DELETE FROM likes WHERE quote_id = :quote_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"quote_id": quote_id})
+
+
         sql_query = "DELETE FROM quote WHERE quote_id = :quote_id"
         stmt = text(sql_query)
         session.execute(stmt, {"quote_id": quote_id})
