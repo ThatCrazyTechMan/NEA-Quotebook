@@ -23,3 +23,4 @@ INSERT INTO quote(author, content, quote_date, context) VALUES('Kabir Marathe',
                                                          'Little did he know, that this would lead him down a dark path...');
 
 INSERT INTO users(username, password_hash, type) values('kabirmarathe', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'admin');
+INSERT INTO users(username, password_hash, type) values('delete', '6197595503f01ee2a34e403fe08d2e1d9d0c14cf1cdfc2b74739895dc9a15a04', 'user');
