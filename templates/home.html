@@ -16,8 +16,8 @@
     <div class="container">
         <div class="col-md-2">
             <div class="btn-group">
-                <a class="btn btn-primary" href="http://localhost:8000/login" role="button">Login</a>
-                <a class="btn btn-primary" href="http://localhost:8000/logout" role="button">Logout</a>
+                <a class="btn btn-primary" href="/login" role="button">Login</a>
+                <a class="btn btn-primary" href="/logout" role="button">Logout</a>
             </div>
         </div>
         <!-- Start of content -->
@@ -59,7 +59,7 @@
                             <li class="list-group-item">
                                 <div class="col-xl-12">
                                     <div class="card text-center h-150 rounded-4 border-2">{{q.content}}
-                                    <a href="http://localhost:8000/quote/{{q.quote_id}}">Go to quote</a>
+                                    <a href="/quote/{{q.quote_id}}">Go to quote</a>
                                     </div>
 
                                 </div>
@@ -82,7 +82,7 @@
                             <figcaption class="blockquote-footer">
                                 {{rand.author}}
                             </figcaption>
-                            <a href="http://localhost:8000/quote/{{rand.quote_id}}" class="btn btn-outline-primary btn-sm rounded-4">Go to quote</a>
+                            <a href="/quote/{{rand.quote_id}}" class="btn btn-outline-primary btn-sm rounded-4">Go to quote</a>
                         </figure>
                     </div>
                 </div>
@@ -108,7 +108,7 @@
                 <div class="card rounded-4 border-2 h-75 justify-content">
                     <div class="card-title text-center"><h4 class="p-2">Submit a quote</h4></div>
                     <div class="card-body">
-                        <form action="http://localhost:8000/submit" method="POST">
+                        <form action="/submit" method="POST">
                             <input type="text" id="author" required class="form-control form-control-lg rounded-pill px-4"
                             placeholder="Author"
                             aria-label="Author" name="author"><br>
