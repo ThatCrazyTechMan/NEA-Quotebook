@@ -45,10 +45,11 @@ async def quote(request: Request, quote_id: int):
         quote = await functions.getQuote(quote_id)
         relateds = await functions.getRelated(quote)
         likes = await functions.getLikeCount(quote_id)
+        user_status = await functions.isLoggedIn(request)
         return templates.TemplateResponse(
             request,
             "quote.html",
-            {"title": "quote", "quote": quote, "related": relateds, "quote_id": quote_id, "likes": likes},
+            {"title": "quote", "quote": quote, "related": relateds, "quote_id": quote_id, "likes": likes, "status": user_status},
         )
     else:
         return RedirectResponse(
