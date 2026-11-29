@@ -470,10 +470,11 @@ async def getAllUsers():
 async def removeUser(user_id):
     try:
         print(f"{user_id} requested to be deleted")
-        print(repr(user_id))
-        print(type(user_id))
         session = databaseConnector.get_session()
         sql_query = "DELETE FROM likes WHERE user_id = :user_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"user_id": user_id})
+        sql_query = "DELETE FROM likes WHERE quote_id IN (SELECT quote_id FROM quote WHERE user_id = :user_id)"
         stmt = text(sql_query)
         session.execute(stmt, {"user_id": user_id})
 
