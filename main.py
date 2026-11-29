@@ -272,10 +272,10 @@ async def admin(request: Request):
         )
 
 @app.post("/delete-user", response_class=HTMLResponse)
-async def deleteuser(request: Request, user_id: Annotated[str, Form()]):
+async def deleteuser(request: Request, delete_id: Annotated[str, Form()]):
     user_id = request.session["user_id"]
-    if await functions.checkIfUserExistsUserID(user_id) and await functions.isLoggedIn(request) and await functions.isAdmin(user_id):
-            confirmation = await functions.removeUser(user_id)
+    if await functions.checkIfUserExistsUserID(delete_id) and await functions.isLoggedIn(request) and await functions.isAdmin(user_id):
+            confirmation = await functions.removeUser(delete_id)
             print(confirmation)
             return RedirectResponse(
                 '/admin',
