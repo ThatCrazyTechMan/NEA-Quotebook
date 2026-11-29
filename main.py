@@ -20,6 +20,11 @@ from starlette.middleware.sessions import SessionMiddleware
 import functions
 import uuid
 from datetime import date
+import logging
+
+logging.basicConfig(level=logging.INFO,
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+                    )
 
 # FastAPI App for Quotebook
 app = FastAPI()
@@ -58,20 +63,28 @@ async def submit(request: Request, author: Annotated[str, Form()], quote: Annota
                  context: Annotated[str, Form()],
                  quote_date: Annotated[str, Form()]):
 
+    user_status = await functions.isLoggedIn(request)
 
-    if not await functions.quoteExists(quote, author):
-        user_id = request.session["user_id"]
-        new_id = await functions.appendToQuote(author, quote, quote_date, context, user_id)
-        return RedirectResponse(
-            '/quote/' + str(new_id),
-            status_code=int(302)
-        )
+    if user_status is True:
+        if not await functions.quoteExists(quote, author):
+            user_id = request.session["user_id"]
+            new_id = await functions.appendToQuote(author, quote, quote_date, context, user_id)
+            return RedirectResponse(
+                '/quote/' + str(new_id),
+                status_code=int(302)
+            )
+        else:
+            return templates.TemplateResponse(
+                request,
+                "quote_exists.html",
+                {"title": "Quote Exists"}
+            )
     else:
-        return templates.TemplateResponse(
-            request,
-            "quote_exists.html",
-            {"title": "Quote Exists"}
-        )
+        return RedirectResponse(
+        '/home',
+        status_code=int(302)
+    )
+
 
 
 @app.get("/home", response_class=HTMLResponse)
@@ -83,19 +96,24 @@ async def home(request: Request):
     most_liked = await functions.getMostLiked()
 
     user_id = request.session["user_id"]
-    username = await functions.getUsernameFromID(user_id)
+    if await functions.isLoggedIn(request):
+        username = ", " + str(await functions.getUsernameFromID(user_id))
+    else:
+        username = ""
+
+    user_status = await functions.isLoggedIn(request)
 
     todays_date = date.today().isoformat()
 
     return templates.TemplateResponse(
         request,
         "home.html",
-        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked, "date": todays_date},
+        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked, "date": todays_date, "status": user_status},
     )
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     return RedirectResponse(
-        '/login',
+        '/home',
         status_code=int(302)
     )
 
@@ -164,7 +182,7 @@ async def signin(request: Request, username: Annotated[str, Form()], password1: 
 async def logout(request: Request):
     request.session["user_id"] = None
     return RedirectResponse(
-        "/login",
+        "/home",
         status_code = int(302)
     )
 
@@ -198,16 +216,10 @@ async def all_quotes(request: Request):
 @app.post("/delete", response_class=HTMLResponse)
 async def delete(request: Request, quote_id: Annotated[str, Form()]):
     user_id = request.session["user_id"]
-    if await functions.quoteExistsFromID(quote_id):
-        if await functions.isAdmin(user_id):
+    if await functions.quoteExistsFromID(quote_id) and await functions.isLoggedIn(request) and await functions.isAdmin(user_id):
             confirmation = await functions.removeQuote(quote_id)
             return RedirectResponse(
                 '/admin',
-                status_code=int(302)
-            )
-        else:
-            return RedirectResponse(
-                '/home',
                 status_code=int(302)
             )
     else:
@@ -221,7 +233,7 @@ async def delete(request: Request, quote_id: Annotated[str, Form()]):
 async def like(request: Request, quote_id: Annotated[str, Form()]):
     if await functions.quoteExistsFromID(quote_id):
         user_id = uuid.UUID(request.session["user_id"])
-        if not await functions.isLiked(quote_id, user_id):
+        if not await functions.isLiked(quote_id, user_id) and await functions.isLoggedIn(request):
             confirmation = await functions.likeQuote(quote_id, user_id)
             return RedirectResponse(
                 '/quote/' + str(quote_id),

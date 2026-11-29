@@ -429,5 +429,13 @@ async def isAdmin(user_id):
     finally:
             session.close()
 
+async def isLoggedIn(request):
+    isLoggedIn = None
+    if request.session["user_id"] is not None:
+        isLoggedIn = True
+    else:
+        isLoggedIn = False
+    return isLoggedIn
+
 
 
