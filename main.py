@@ -19,7 +19,7 @@ import hashlib
 from starlette.middleware.sessions import SessionMiddleware
 import functions
 import uuid
-import datetime
+from datetime import date
 
 # FastAPI App for Quotebook
 app = FastAPI()
@@ -85,12 +85,12 @@ async def home(request: Request):
     user_id = request.session["user_id"]
     username = await functions.getUsernameFromID(user_id)
 
-    date = datetime.date.today().strftime('%Y/%m/%w')
+    todays_date = date.today().isoformat()
 
     return templates.TemplateResponse(
         request,
         "home.html",
-        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked, "date": date},
+        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked, "date": todays_date},
     )
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
