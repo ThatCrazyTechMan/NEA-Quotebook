@@ -51,9 +51,9 @@
             <!-- Start of div 1 -->
             <div class="col-md-3">
                 <div class="card h-100 rounded-4 border-2">
-                    <div class="card-title; text-center"><h4 class="p-2">Person of the month</h4></div>
-                    <h3 class="text-center">{{person_of_month}}</h3>
                     <div class="card-body">
+                        <div class="card-title; text-center"><h4 class="p-2">Person of the month</h4></div>
+                    <h3 class="text-center">{{person_of_month}}</h3>
                         <ul class="list-group list-group-flush">
                             {% for q in POM_quotes %}
                             <li class="list-group-item">
@@ -73,8 +73,8 @@
             <!-- Start of div 2 -->
             <div class="col-md-3 d-grid gap-4">
                 <div class="card rounded-4 border-2">
-                    <div class="card-title; text-center"><h4 class="p-2">Random quote</h4></div>
                     <div class="card-body">
+                        <div class="card-title; text-center"><h4 class="p-2">Random quote</h4></div>
                         <figure>
                             <blockquote class="blockquote">
                                 <p>{{rand.content}}</p>
@@ -87,8 +87,8 @@
                     </div>
                 </div>
                 <div class="card rounded-4 border-2">
-                    <div class="card-title; text-center"><h4 class="p-2">Top 5 liked quotes</h4></div>
                     <div class="card-body">
+                        <div class="card-title; text-center"><h4 class="p-2">Top 5 liked quotes</h4></div>
                         <ul class="list-group list-group-flush">
                             {% for m in most_liked %}
                             <li class="list-group-item">
@@ -105,9 +105,9 @@
             <!-- End of div 2 -->
             <!-- Start of div 3-->
             <div class="col-md-6 d-grid gap-4">
-                <div class="card rounded-4 border-2 h-75 justify-content">
-                    <div class="card-title text-center"><h4 class="p-2">Submit a quote</h4></div>
+                <div class="card rounded-4 border-2 justify-content">
                     <div class="card-body">
+                        <div class="card-title text-center"><h4 class="p-2">Submit a quote</h4></div>
                         <form action="/submit" method="POST">
                             <input type="text" id="author" required class="form-control form-control-lg rounded-pill px-4"
                             placeholder="Author"
@@ -122,10 +122,10 @@
                             aria-label="Date" name="quote_date"><br>
                             <button type="submit" class="btn btn-primary btn-lg rounded-4">Submit</button>
                         </form>
-                    </div>
-                </div>
+                    </div> <!-- end card-body -->
+                </div> <!-- end card-->
             </div>
-            <!-- End of div 3 -->
+            <!-- End of col-6 div 3 -->
         </div>
         <!-- Exiting row -->
     </div>
