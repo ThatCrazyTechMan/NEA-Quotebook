@@ -130,7 +130,7 @@ async def login(request: Request):
 
 @app.post("/user", response_class=HTMLResponse)
 async def user(request: Request, username: Annotated[str, Form()]):
-    user_count = await functions.checkIfUserExists(username)
+    user_count = await functions.checkIfUserExistsUsername(username)
     if user_count == 0:
         return templates.TemplateResponse(
             request,
@@ -265,6 +265,22 @@ async def admin(request: Request):
             "admin.html",
             {"title": "Admin", "quotes": all_quotes, "users": all_users},
         )
+    else:
+        return RedirectResponse(
+            '/home',
+            status_code=int(302)
+        )
+
+@app.post("/delete-user", response_class=HTMLResponse)
+async def deleteuser(request: Request, user_id: Annotated[str, Form()]):
+    user_id = request.session["user_id"]
+    if await functions.checkIfUserExistsUserID(user_id) and await functions.isLoggedIn(request) and await functions.isAdmin(user_id):
+            confirmation = await functions.removeUser(user_id)
+            print(confirmation)
+            return RedirectResponse(
+                '/admin',
+                status_code=int(302)
+            )
     else:
         return RedirectResponse(
             '/home',

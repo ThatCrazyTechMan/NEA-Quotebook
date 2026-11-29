@@ -244,7 +244,7 @@ async def getAllQuotes():
 
 
 
-async def checkIfUserExists(username: str):
+async def checkIfUserExistsUsername(username: str):
     try:
         session = databaseConnector.get_session()
         sql_query = "SELECT COUNT(*) FROM users WHERE username = :username"
@@ -253,7 +253,21 @@ async def checkIfUserExists(username: str):
         user_count = user_result.scalar_one()
         return user_count
     except SQLAlchemyError as e:
-        logging.error(f"Error checking if user exists from DB: {e}")
+        logging.error(f"Error checking if user exists with username from DB: {e}")
+        return None
+    finally:
+            session.close()
+
+async def checkIfUserExistsUserID(user_id: str):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT COUNT(*) FROM users WHERE user_id = :user_id"
+        stmt = text(sql_query)
+        user_result = session.execute(stmt, {"user_id": user_id})
+        user_count = user_result.scalar_one()
+        return user_count
+    except SQLAlchemyError as e:
+        logging.error(f"Error checking if user exists with user id from DB: {e}")
         return None
     finally:
             session.close()
@@ -441,13 +455,42 @@ async def isLoggedIn(request):
 async def getAllUsers():
      try:
          session = databaseConnector.get_session()
-         sql_query = "SELECT username FROM users"
+         sql_query = "SELECT username, user_id FROM users"
          stmt = text(sql_query)
          users_results = session.execute(stmt)
          users = users_results.all()
          return users
      except SQLAlchemyError as e:
-         logging.error(f"Error getting type of user from user ID from DB: {e}")
+         logging.error(f"Error getting all users from DB: {e}")
          return False
      finally:
              session.close()
+
+
+async def removeUser(user_id):
+    try:
+        print(f"{user_id} requested to be deleted")
+        print(repr(user_id))
+        print(type(user_id))
+        session = databaseConnector.get_session()
+        sql_query = "DELETE FROM likes WHERE user_id = :user_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"user_id": user_id})
+
+
+        sql_query = "DELETE FROM quote WHERE user_id = :user_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"user_id": user_id})
+
+        sql_query = "DELETE FROM users WHERE user_id = :user_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"user_id": user_id})
+
+        session.commit()
+        return f"User of ID: '{user_id}' removed successfully!"
+    except SQLAlchemyError as e:
+        logging.error(f"Error removing quote from DB: {e}")
+        session.rollback()
+        return f"User of ID: '{user_id}' failed to remove!"
+    finally:
+            session.close()
