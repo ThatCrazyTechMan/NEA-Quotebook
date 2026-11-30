@@ -34,7 +34,6 @@ app.add_middleware(
     secret_key="secret"
 )
 
-
 templates = Jinja2Templates(directory="templates")
 
 @app.get("/quote/{quote_id}", response_class=HTMLResponse)
@@ -68,7 +67,7 @@ async def submit(request: Request, author: Annotated[str, Form()], quote: Annota
 
     if user_status is True:
         if not await functions.quoteExists(quote, author):
-            user_id = request.session["user_id"]
+            user_id = await functions.getIDFromSession(request)
             new_id = await functions.appendToQuote(author, quote, quote_date, context, user_id)
             return RedirectResponse(
                 '/quote/' + str(new_id),
@@ -93,11 +92,11 @@ async def home(request: Request):
     rand_quote = await functions.getRandomQuote()
     person_of_month = await functions.getPOM()
     quotes_from_pom = await functions.getQuoteFromAuthor(person_of_month)
-
     most_liked = await functions.getMostLiked()
 
-    user_id = request.session["user_id"]
+
     if await functions.isLoggedIn(request):
+        user_id = await functions.getIDFromSession(request)
         username = ", " + str(await functions.getUsernameFromID(user_id))
     else:
         username = ""
@@ -151,7 +150,7 @@ async def signin(request: Request, username: Annotated[str, Form()], password: A
     user = await functions.findUserFromUsernameAndPasswordHash(password_hash, username)
 
     if user is not None:
-        request.session["user_id"] = str(await functions.getUser_IDFromUsername(username))
+        await functions.addIDToSession(request, str(await functions.getUser_IDFromUsername(username)))
         return RedirectResponse(
             '/home',
             status_code=int(302)
@@ -182,7 +181,7 @@ async def signin(request: Request, username: Annotated[str, Form()], password1: 
 
 @app.get("/logout", response_class=HTMLResponse)
 async def logout(request: Request):
-    request.session["user_id"] = None
+    await functions.addIDToSession(request, None)
     return RedirectResponse(
         "/home",
         status_code = int(302)
@@ -217,7 +216,7 @@ async def all_quotes(request: Request):
 
 @app.post("/delete", response_class=HTMLResponse)
 async def delete(request: Request, quote_id: Annotated[str, Form()]):
-    user_id = request.session["user_id"]
+    user_id = await functions.getIDFromSession(request)
     if await functions.quoteExistsFromID(quote_id) and await functions.isLoggedIn(request) and await functions.isAdmin(user_id):
             confirmation = await functions.removeQuote(quote_id)
             return RedirectResponse(
@@ -234,7 +233,7 @@ async def delete(request: Request, quote_id: Annotated[str, Form()]):
 @app.post("/like", response_class=HTMLResponse)
 async def like(request: Request, quote_id: Annotated[str, Form()]):
     if await functions.quoteExistsFromID(quote_id):
-        user_id = uuid.UUID(request.session["user_id"])
+        user_id = uuid.UUID(await functions.getIDFromSession(request))
         if not await functions.isLiked(quote_id, user_id) and await functions.isLoggedIn(request):
             confirmation = await functions.likeQuote(quote_id, user_id)
             return RedirectResponse(
@@ -255,7 +254,7 @@ async def like(request: Request, quote_id: Annotated[str, Form()]):
 
 @app.get("/admin", response_class=HTMLResponse)
 async def admin(request: Request):
-    user_id = request.session["user_id"]
+    user_id = await functions.getIDFromSession(request)
     if await functions.isAdmin(user_id):
 
         all_quotes = await functions.getAllQuotes()
@@ -274,7 +273,7 @@ async def admin(request: Request):
 
 @app.post("/delete-user", response_class=HTMLResponse)
 async def deleteuser(request: Request, delete_id: Annotated[str, Form()]):
-    user_id = request.session["user_id"]
+    user_id = await functions.getIDFromSession(request)
     if await functions.checkIfUserExistsUserID(delete_id) and await functions.isLoggedIn(request) and await functions.isAdmin(user_id):
             confirmation = await functions.removeUser(delete_id)
             print(confirmation)

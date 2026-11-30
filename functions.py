@@ -444,12 +444,13 @@ async def isAdmin(user_id):
             session.close()
 
 async def isLoggedIn(request):
-    isLoggedIn = None
-    if request.session["user_id"] is not None:
-        isLoggedIn = True
-    else:
-        isLoggedIn = False
-    return isLoggedIn
+    try:
+         if await getIDFromSession(request):
+            return True
+         else:
+              return False
+    except KeyError:
+         return False
 
 
 async def getAllUsers():
@@ -495,3 +496,13 @@ async def removeUser(user_id):
         return f"User of ID: '{user_id}' failed to remove!"
     finally:
             session.close()
+
+async def addIDToSession(request, user_id):
+     request.session["user_id"] = user_id
+
+async def getIDFromSession(request):
+     try:
+        user_id = request.session["user_id"]
+        return user_id
+     except KeyError:
+          return None
