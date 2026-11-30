@@ -22,29 +22,34 @@
         <div class="p-5 rounded-4 shadow-lg">
             <h2>Quotes</h2>
                 {% for q in quotes %}
-                <div class="container py-2 rounded-4">
-                        <div class="card rounded-4">
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-8">
-                                        <p>{{q.content}}</p>
-                                    </div>
-                                    <div class="col-2">
-                                        <div class="text-end">
-                                            <a class="btn btn-outline-primary btn-sm rounded-4" href="/quote/{{ q.quote_id }}">Go to quote</a>
-                                        </div>
-                                    </div>
-                                    <div class="col-2">
-                                        <div>
+                <div class="col">
+                    <div class="card rounded-4">
+                        <div class="card-body">
+                            <div class="row g-4">
+                                <div class="col-auto">
+                                    <h5 class="text-truncate">{{q.content}}</h5>
+                                </div>
+                                <span>
+                                    <div class="row">
+                                        <a href="/quote/{{q.quote_id}}" class="btn btn-sm btn-primary col-auto rounded-4">Go to quote</a>
+                                        <div class="col-auto">
                                             <form action="/delete" method="POST">
                                                 <input type="hidden" name="quote_id" value="{{ q.quote_id }}">
                                                 <button type="submit" class="btn btn-outline-danger btn-sm rounded-4">Delete quote</button>
                                             </form>
                                         </div>
                                     </div>
+                                </span>    
+                            </div>
+                        </div>
+                        <div class="card-footer text-muted">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="text-start">{{q.date}}</p>
                                 </div>
-                            <div class="card-footer">
-                                {{q.author}}
+                                <div class="col-6">
+                                    <p class="text-end">- {{q.author}}</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -59,15 +64,15 @@
                         <div class="card rounded-4">
                             <div class="card-body">
                                 <div class="row">
-                                    <div class="col-5">
+                                    <div class="col-auto">
                                         <p>{{u.username}}</p>
                                     </div>
-                                    <div class="col-5">
-                                        <p>{{ u.user_id}}</p>
+                                    <div class="col-auto">
+                                        <p>{{ u.user_id }}</p>
                                     </div>
-                                    <div class="col-2 text-end">
+                                    <div class="col-auto">
                                         <form action="/delete-user" method="POST">
-                                            <input type="hidden" name="delete_id" value="{{ u.user_id }}">
+                                            <input type="hidden" name="user_id" value="{{ u.user_id }}">
                                             <button type="submit" class="btn btn-outline-danger btn-sm rounded-4">Delete user</button>
                                         </form>
                                     </div>
