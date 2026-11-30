@@ -15,10 +15,18 @@
     <!-- Start of template -->
     <div class="container">
         <div class="col-md-2">
+            {% if role %}
+            <div class="btn-group">
+                <a class="btn btn-primary" href="/login" role="button">Login</a>
+                <a class="btn btn-primary" href="/logout" role="button">Logout</a>
+                <a class="btn btn-danger" href="/admin" role="button">Admin</a>
+            </div>
+            {% else %}
             <div class="btn-group">
                 <a class="btn btn-primary" href="/login" role="button">Login</a>
                 <a class="btn btn-primary" href="/logout" role="button">Logout</a>
             </div>
+            {% endif %}
         </div>
         <!-- Start of content -->
         <div class="container py-4">

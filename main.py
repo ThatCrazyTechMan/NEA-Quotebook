@@ -103,13 +103,14 @@ async def home(request: Request):
         username = ""
 
     user_status = await functions.isLoggedIn(request)
+    role = await functions.isAdmin(user_id)
 
     todays_date = date.today().isoformat()
 
     return templates.TemplateResponse(
         request,
         "home.html",
-        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked, "date": todays_date, "status": user_status},
+        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked, "date": todays_date, "status": user_status, "role": role},
     )
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
