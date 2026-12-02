@@ -525,7 +525,6 @@ async def getIDFromSession(request):
      except KeyError:
           return None
 
-# could be replaced with getUserRole(user_id) != "anonymous": in all calling functions
 async def isLoggedIn(user_id):
      if await getUserRole(user_id) != "anonymous":
           return True
