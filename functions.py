@@ -3,6 +3,7 @@ import databaseConnector
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 import logging
+import traceback
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -55,6 +56,7 @@ async def getRandomQuote():
             session.close()
 
 async def appendToQuote(author, quote, quote_date, context, user_id):
+    print(f"appendToQuote(): user_id: {user_id}, type: {type(user_id)}")
     try:
         session = databaseConnector.get_session()
         sql_query = "INSERT INTO quote(author, content, quote_date, context, user_id) VALUES(:author, :content, :quote_date, :context, :user_id) RETURNING quote_id"
@@ -185,18 +187,24 @@ async def getRandomAuthor():
 
 
 async def getUsernameFromID(user_id):
-    try:
-        session = databaseConnector.get_session()
-        sql_query = "SELECT username FROM users WHERE user_id = :user_id"
-        stmt = text(sql_query)
-        username_result = session.execute(stmt, {"user_id": user_id})
-        username = username_result.scalar_one()
-        return username
-    except SQLAlchemyError as e:
-        logging.error(f"Error fetching username with ID from DB: {e}")
-        return None
-    finally:
-            session.close()
+        if user_id is None:
+             return None
+        else:
+            try:
+                if await checkIfUserExistsUserID(user_id):
+                    session = databaseConnector.get_session()
+                    sql_query = "SELECT username FROM users WHERE user_id = :user_id"
+                    stmt = text(sql_query)
+                    username_result = session.execute(stmt, {"user_id": user_id})
+                    username = username_result.scalar_one()
+                    return username
+                else:
+                    return None
+            except SQLAlchemyError as e:
+                logging.error(f"Error fetching username with ID from DB: {e}")
+                return None
+            finally:
+                    session.close()
 
 async def getUser_IDFromUsername(username):
     try:
@@ -245,32 +253,44 @@ async def getAllQuotes():
 
 
 async def checkIfUserExistsUsername(username: str):
-    try:
-        session = databaseConnector.get_session()
-        sql_query = "SELECT COUNT(*) FROM users WHERE username = :username"
-        stmt = text(sql_query)
-        user_result = session.execute(stmt, {"username": username})
-        user_count = user_result.scalar_one()
-        return user_count
-    except SQLAlchemyError as e:
-        logging.error(f"Error checking if user exists with username from DB: {e}")
-        return None
-    finally:
-            session.close()
+        if username is None:
+            return False
+        else:
+            try:
+                session = databaseConnector.get_session()
+                sql_query = "SELECT COUNT(*) FROM users WHERE username = :username"
+                stmt = text(sql_query)
+                user_result = session.execute(stmt, {"username": username})
+                user_count = user_result.scalar_one()
+                if user_count != 0:
+                    return True
+                else:
+                    return False
+            except SQLAlchemyError as e:
+                logging.error(f"Error checking if user exists with user username from DB: {e}")
+                return None
+            finally:
+                    session.close()
 
-async def checkIfUserExistsUserID(user_id: str):
-    try:
-        session = databaseConnector.get_session()
-        sql_query = "SELECT COUNT(*) FROM users WHERE user_id = :user_id"
-        stmt = text(sql_query)
-        user_result = session.execute(stmt, {"user_id": user_id})
-        user_count = user_result.scalar_one()
-        return user_count
-    except SQLAlchemyError as e:
-        logging.error(f"Error checking if user exists with user id from DB: {e}")
-        return None
-    finally:
-            session.close()
+async def checkIfUserExistsUserID(user_id):
+        if user_id is None:
+            return False
+        else:
+            try:
+                session = databaseConnector.get_session()
+                sql_query = "SELECT COUNT(*) FROM users WHERE user_id = :user_id"
+                stmt = text(sql_query)
+                user_result = session.execute(stmt, {"user_id": user_id})
+                user_count = user_result.scalar_one()
+                if user_count != 0:
+                    return True
+                else:
+                    return False
+            except SQLAlchemyError as e:
+                logging.error(f"Error checking if user exists with user id from DB: {e}")
+                return False
+            finally:
+                    session.close()
 
 async def findUserFromUsernameAndPasswordHash(password_hash: str, username: str):
     try:
@@ -427,23 +447,32 @@ async def getMostLiked():
             session.close()
 
 async def isAdmin(user_id):
-    try:
-        session = databaseConnector.get_session()
-        sql_query = "SELECT type FROM users WHERE user_id = :user_id"
-        stmt = text(sql_query)
-        user_type_results = session.execute(stmt, {"user_id": user_id})
-        user_type = user_type_results.scalar()
-        if str(user_type) == "admin":
-            return True
-        else:
-            return False
-    except SQLAlchemyError as e:
-        logging.error(f"Error getting type of user from user ID from DB: {e}")
-        return False
-    finally:
-            session.close()
+    print(f"isAdmin(): user_id={user_id}")
+    if await getUserRole(user_id) == "admin":
+        return True
+    else:
+         return False
 
-async def isLoggedIn(request):
+async def getUserRole(user_id):
+        print(f"getUserRole(): user_id={user_id}, type={type(user_id)}")
+        if user_id is None:
+            return "anonymous"
+        else:
+            try:
+                session = databaseConnector.get_session()
+                sql_query = "SELECT type FROM users WHERE user_id = :user_id"
+                stmt = text(sql_query)
+                user_type_results = session.execute(stmt, {"user_id": user_id})
+                user_type = user_type_results.scalar()
+                return user_type
+            except SQLAlchemyError as e:
+                logging.error(f"Error getting user role from DB: {e}")
+                print(f"getUserRole(): {traceback.format_exc()}")
+                return "anonymous"
+            finally:
+                    session.close()
+
+async def isRequestLoggedIn(request):
     try:
          if await getIDFromSession(request):
             return True
@@ -502,7 +531,17 @@ async def addIDToSession(request, user_id):
 
 async def getIDFromSession(request):
      try:
-        user_id = request.session["user_id"]
-        return user_id
+        if 'user_id' in dict(request.session):
+             user_id = request.session["user_id"]
+             return user_id
+        else:
+             return None
      except KeyError:
           return None
+
+async def isLoggedIn(user_id):
+     print(f"isLoggedIn(): user_id={user_id}")
+     if await getUserRole(user_id) != "anonymous":
+          return True
+     else:
+          return False
