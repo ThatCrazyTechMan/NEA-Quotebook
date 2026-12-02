@@ -333,9 +333,9 @@ async def removeQuote(quote_id):
 async def createUser(password_hash: str, username: str):
     try:
         session = databaseConnector.get_session()
-        sql_query = "INSERT INTO users(username, password_hash) VALUES (:username, :password_hash)"
+        sql_query = "INSERT INTO users(username, password_hash, type) VALUES (:username, :password_hash, :type)"
         stmt = text(sql_query)
-        session.execute(stmt, {"username": username, "password_hash": password_hash})
+        session.execute(stmt, {"username": username, "password_hash": password_hash, "type": 'user'})
         session.commit()
         print(f"{username} created!!")
     except SQLAlchemyError as e:
@@ -446,15 +446,14 @@ async def getMostLiked():
     finally:
             session.close()
 
+# Could be replaced with getUserRole(user_id) == "admin" in all calling functions
 async def isAdmin(user_id):
-    print(f"isAdmin(): user_id={user_id}")
     if await getUserRole(user_id) == "admin":
         return True
     else:
          return False
 
 async def getUserRole(user_id):
-        print(f"getUserRole(): user_id={user_id}, type={type(user_id)}")
         if user_id is None:
             return "anonymous"
         else:
@@ -467,11 +466,11 @@ async def getUserRole(user_id):
                 return user_type
             except SQLAlchemyError as e:
                 logging.error(f"Error getting user role from DB: {e}")
-                print(f"getUserRole(): {traceback.format_exc()}")
                 return "anonymous"
             finally:
                 session.close()
 
+# Can be deleted once all calling functions have been cleaned up
 async def isRequestLoggedIn(request):
     try:
          if await getIDFromSession(request):
@@ -539,8 +538,8 @@ async def getIDFromSession(request):
      except KeyError:
           return None
 
+# could be replaced with getUserRole(user_id) != "anonymous": in all calling functions
 async def isLoggedIn(user_id):
-     print(f"isLoggedIn(): user_id={user_id}")
      if await getUserRole(user_id) != "anonymous":
           return True
      else:

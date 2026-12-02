@@ -38,7 +38,6 @@ templates = Jinja2Templates(directory="templates")
 
 @app.get("/quote/{quote_id}", response_class=HTMLResponse)
 async def quote(request: Request, quote_id: int):
-    print(f"quote(): Invoked")
     quote_exists = await functions.quoteExistsFromID(quote_id)
 
     if quote_exists:
@@ -76,15 +75,12 @@ async def quote(request: Request, quote_id: int):
 async def submit(request: Request, author: Annotated[str, Form()], quote: Annotated[str, Form()],
                  context: Annotated[str, Form()],
                  quote_date: Annotated[str, Form()]):
-    print(f"submit(): INvoked")
 
     user_status = await functions.isRequestLoggedIn(request)
-    print(f"submit(): user_status={user_status}")
 
     if user_status is True:
         if not await functions.quoteExists(quote, author):
             user_id = await functions.getIDFromSession(request)
-            print(f"submit(): user_id={user_id}, type={type(user_id)}")
 
             new_id = await functions.appendToQuote(author, quote, quote_date, context, user_id)
             return RedirectResponse(
