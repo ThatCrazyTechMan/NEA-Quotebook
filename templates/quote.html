@@ -40,7 +40,14 @@
                 <h4 class="text-end">- {{quote.author}}</h4>
             </div>
         </div>
-        {% if status %}
+        {% if role == 'anonymous' %}
+        <div class="row py-4">
+            <div class="col d-flex align-items-center gap-3">
+                <b>Likes: {{ likes }}</b>
+                    <a href="/login" class="btn btn-outline-success btn-sm rounded-4">Login to like quote</a>
+            </div>
+        </div>
+        {% else %}
         <div class="row py-4">
             <div class="col d-flex align-items-center gap-3">
                 <b>Likes: {{ likes }}</b>
@@ -48,13 +55,6 @@
                         <input type="hidden" name="quote_id" value="{{ quote_id }}">
                         <button type="submit" class="btn btn-outline-success btn-sm rounded-4">Like quote</button>
                     </form>
-            </div>
-        </div>
-        {% else %}
-        <div class="row py-4">
-            <div class="col d-flex align-items-center gap-3">
-                <b>Likes: {{ likes }}</b>
-                    <a href="/login" class="btn btn-outline-success btn-sm rounded-4">Login to like quote</a>
             </div>
         </div>
         {% endif %}
