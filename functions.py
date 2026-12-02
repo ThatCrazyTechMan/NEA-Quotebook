@@ -3,7 +3,7 @@ import databaseConnector
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 import logging
-import traceback
+import uuid
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -56,7 +56,6 @@ async def getRandomQuote():
             session.close()
 
 async def appendToQuote(author, quote, quote_date, context, user_id):
-    print(f"appendToQuote(): user_id: {user_id}, type: {type(user_id)}")
     try:
         session = databaseConnector.get_session()
         sql_query = "INSERT INTO quote(author, content, quote_date, context, user_id) VALUES(:author, :content, :quote_date, :context, :user_id) RETURNING quote_id"
@@ -349,7 +348,7 @@ async def likeQuote(quote_id, user_id):
         session = databaseConnector.get_session()
         sql_query = "INSERT INTO likes(quote_id, user_id) VALUES (:quote_id, :user_id)"
         stmt = text(sql_query)
-        session.execute(stmt, {"quote_id": quote_id, "user_id": user_id})
+        session.execute(stmt, {"quote_id": quote_id, "user_id": uuid.UUID(user_id)})
         session.commit()
         return f"quote {quote_id} liked by user id: {user_id}"
     except SQLAlchemyError as e:
@@ -446,7 +445,6 @@ async def getMostLiked():
     finally:
             session.close()
 
-# Could be replaced with getUserRole(user_id) == "admin" in all calling functions
 async def isAdmin(user_id):
     if await getUserRole(user_id) == "admin":
         return True
@@ -469,17 +467,6 @@ async def getUserRole(user_id):
                 return "anonymous"
             finally:
                 session.close()
-
-# Can be deleted once all calling functions have been cleaned up
-async def isRequestLoggedIn(request):
-    try:
-         if await getIDFromSession(request):
-            return True
-         else:
-              return False
-    except KeyError:
-         return False
-
 
 async def getAllUsers():
      try:

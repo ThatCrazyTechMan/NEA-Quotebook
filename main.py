@@ -18,7 +18,6 @@ from sqlalchemy import text, Row
 import hashlib
 from starlette.middleware.sessions import SessionMiddleware
 import functions
-import uuid
 from datetime import date
 import logging
 
@@ -76,12 +75,11 @@ async def submit(request: Request, author: Annotated[str, Form()], quote: Annota
                  context: Annotated[str, Form()],
                  quote_date: Annotated[str, Form()]):
 
-    user_status = await functions.isRequestLoggedIn(request)
+    user_id = await functions.getIDFromSession(request)
+    role = await functions.getUserRole(user_id)
 
-    if user_status is True:
+    if role != 'anonymous': 
         if not await functions.quoteExists(quote, author):
-            user_id = await functions.getIDFromSession(request)
-
             new_id = await functions.appendToQuote(author, quote, quote_date, context, user_id)
             return RedirectResponse(
                 '/quote/' + str(new_id),
@@ -253,26 +251,22 @@ async def delete(request: Request, quote_id: Annotated[str, Form()]):
 
 @app.post("/like", response_class=HTMLResponse)
 async def like(request: Request, quote_id: Annotated[str, Form()]):
-    if await functions.quoteExistsFromID(quote_id):
-        user_id = uuid.UUID(await functions.getIDFromSession(request))
-        if not await functions.isLiked(quote_id, user_id) and await functions.isRequestLoggedIn(request):
-            confirmation = await functions.likeQuote(quote_id, user_id)
-            return RedirectResponse(
-                '/quote/' + str(quote_id),
-                status_code=int(302)
-            )
-        else:
-            return RedirectResponse(
-                '/quote/' + str(quote_id),
-                status_code=int(302)
-            )
-    else:
+    user_id = await functions.getIDFromSession(request)
+    if user_id is  None:              
         return RedirectResponse(
             '/home',
             status_code=int(302)
         )
+    else:
+        if await functions.quoteExistsFromID(quote_id):
+            if not await functions.isLiked(quote_id, user_id):
+                confirmation = await functions.likeQuote(quote_id, user_id)
 
-
+            return RedirectResponse(
+                '/quote/' + str(quote_id),
+                status_code=int(302)
+            )
+       
 @app.get("/admin", response_class=HTMLResponse)
 async def admin(request: Request):
     user_id = await functions.getIDFromSession(request)
@@ -295,15 +289,18 @@ async def admin(request: Request):
 @app.post("/delete-user", response_class=HTMLResponse)
 async def deleteuser(request: Request, delete_id: Annotated[str, Form()]):
     user_id = await functions.getIDFromSession(request)
-    if await functions.checkIfUserExistsUserID(delete_id) and await functions.isRequestLoggedIn(request) and await functions.isAdmin(user_id):
-            confirmation = await functions.removeUser(delete_id)
-            print(confirmation)
+    if user_id is not None:
+        if await functions.isAdmin(user_id):
+            if await functions.checkIfUserExistsUserID(delete_id):
+                confirmation = await functions.removeUser(delete_id)
+                print(confirmation)
+
             return RedirectResponse(
                 '/admin',
                 status_code=int(302)
             )
-    else:
-        return RedirectResponse(
-            '/home',
-            status_code=int(302)
-        )
+
+    return RedirectResponse(
+        '/home',
+        status_code=int(302)
+    )    
