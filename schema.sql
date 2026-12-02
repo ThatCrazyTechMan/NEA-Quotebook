@@ -2,7 +2,8 @@ DROP TABLE IF EXISTS users, quote, likes;
 CREATE TABLE IF NOT EXISTS users(user_id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
                    username VARCHAR(20) NOT NULL,
                    password_hash VARCHAR(64) NOT NULL,
-                   type VARCHAR(6));
+                   type VARCHAR(6) DEFAULT 'user'
+                );
 
 
 CREATE TABLE IF NOT EXISTS quote (quote_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY NOT NULL,

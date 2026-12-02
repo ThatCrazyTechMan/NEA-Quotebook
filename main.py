@@ -100,24 +100,29 @@ async def home(request: Request):
     most_liked = await functions.getMostLiked()
 
     user_id = await functions.getIDFromSession(request)
-    print(f"home(): user_id={user_id}, type={type(user_id)}")
-    username_result = await functions.getUsernameFromID(user_id)
-
-    if username_result is None:
-        username = ""
-    else:
-        username = ", "+str(username_result)
-
-    role = await functions.isAdmin(user_id)
-    user_logged_in = await functions.isLoggedIn(user_id)
+    if user_id is None:
+        role="anonymous"
+        username=None
+    else: # user is logged in - might be user or admin
+        role = await functions.getUserRole(user_id)
+        username = await functions.getUsernameFromID(user_id)
 
     todays_date = date.today().isoformat()
 
     return templates.TemplateResponse(
         request,
         "home.html",
-        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked, "date": todays_date, "status": user_logged_in, "role": role},
+        {
+            "title": "Home", 
+            "rand": rand_quote, 
+            "person_of_month": person_of_month, 
+            "POM_quotes": quotes_from_pom, 
+            "username": username, 
+            "most_liked": most_liked, 
+            "date": todays_date, 
+            "role": role},
     )
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     return RedirectResponse(

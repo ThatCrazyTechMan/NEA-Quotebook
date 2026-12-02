@@ -204,7 +204,7 @@ async def getUsernameFromID(user_id):
                 logging.error(f"Error fetching username with ID from DB: {e}")
                 return None
             finally:
-                    session.close()
+                session.close()
 
 async def getUser_IDFromUsername(username):
     try:
@@ -470,7 +470,7 @@ async def getUserRole(user_id):
                 print(f"getUserRole(): {traceback.format_exc()}")
                 return "anonymous"
             finally:
-                    session.close()
+                session.close()
 
 async def isRequestLoggedIn(request):
     try:

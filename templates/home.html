@@ -15,28 +15,33 @@
     <!-- Start of template -->
     <div class="container">
         <div class="col-md-2">
-            {% if role %}
+            {% if role == 'admin' %}
             <div class="btn-group">
                 <a class="btn btn-primary" href="/logout" role="button">Logout</a>
                 <a class="btn btn-danger" href="/admin" role="button">Admin</a>
             </div>
-            {% elif status %}
+            {% elif role == 'user' %}
             <div class="btn-group">
                 <a class="btn btn-primary" href="/logout" role="button">Logout</a>
             </div>
-            {% else %}
+            {% else %} <!-- anonymous user-->
             <div class="btn-group">
                 <a class="btn btn-primary" href="/login" role="button">Login</a>
-            </div>
+            </div>            
             {% endif %}
         </div>
+
         <!-- Start of content -->
         <div class="container py-4">
             <!-- Starting Top bar row -->
             <div class="container py-2">
                 <div class="row g-4 align-items-center">
                     <div class="col-md-auto">
-                        <h4 class="mb-0">What say you{{username}}?</h4>
+                        {% if role == 'anonymous' %}
+                        <h4 class="mb-0">What say you?</h4>
+                        {% else %}
+                        <h4 class="mb-0">What say you, {{username}}?</h4>
+                        {% endif %}
                     </div>
                     <div class="col-md">
                         <form id="search_form" action="/search" method="POST">
@@ -116,7 +121,21 @@
             <!-- Start of div 3-->
             <div class="col-md-6 d-grid gap-4">
                 <div class="card rounded-4 d-flex border-2">
-                    {% if status %}
+                    {% if role == 'anonymous' %}
+                    <div class="card-body justify-content-center align-items-center d-flex flex-column">
+                        <h3 class="text-center">Log in or Sign up</h3>
+                        <div class="align-items-center">
+                            <form method="POST" action="/user" class="my-auto">
+                                <div class="mb-3 text-center">
+                                    <input type="text" id="username" name="username" class="form-control" placeholder="Username" aria-label="Username" required>
+                                </div>
+                                <div class="mb-3 d-flex justify-content-center">
+                                    <button type="submit" class="btn btn-primary btn-md rounded-4">Login or Sign up</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
                     <div class="card-body">
                         <div class="card-title text-center"><h4 class="p-2">Submit a quote</h4></div>
                         <form action="/submit" method="POST">
@@ -135,20 +154,6 @@
                             value="{{date}}"><br>
                             <button type="submit" class="btn btn-primary btn-lg rounded-4">Submit</button>
                         </form>
-                    </div>
-                    {% else %}
-                    <div class="card-body justify-content-center align-items-center d-flex flex-column">
-                        <h3 class="text-center">Log in or Sign up</h3>
-                        <div class="align-items-center">
-                        <form method="POST" action="/user" class="my-auto">
-                            <div class="mb-3 text-center">
-                                <input type="text" id="username" name="username" class="form-control" placeholder="Username" aria-label="Username" required>
-                            </div>
-                            <div class="mb-3 d-flex justify-content-center">
-                                <button type="submit" class="btn btn-primary btn-md rounded-4">Login or Sign up</button>
-                            </div>
-                        </form>
-                    </div>
                     </div>
                     {% endif %} <!-- end card-body -->
                 </div> <!-- end card-->
