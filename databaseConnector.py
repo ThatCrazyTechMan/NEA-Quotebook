@@ -25,3 +25,5 @@ SessionLocal = sessionmaker(bind=engine)
 def get_session():
     """Return a new, short-lived session that borrows a connection from the shared pool."""
     return SessionLocal()
+
+quoteIfReserved = engine.dialect.identifier_preparer.quote

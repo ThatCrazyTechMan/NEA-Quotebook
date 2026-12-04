@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 import templates
+from fastapi import Response, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import FastAPI, Request, Form
@@ -17,7 +18,7 @@ import databaseConnector
 from sqlalchemy import text, Row
 import hashlib
 from starlette.middleware.sessions import SessionMiddleware
-import functions
+import functions, export
 import uuid
 from datetime import date
 import logging
@@ -323,3 +324,22 @@ async def clearReports(request: Request, quote_id: Annotated[str, Form()]):
             '/home',
             status_code=int(302)
         )
+
+
+@app.get("/export", response_class=HTMLResponse)
+async def exportDatabase(request: Request):
+    user_id = await functions.getIDFromSession(request)
+    if await functions.isAdmin(user_id):
+        sql = await export.exportQuotes()
+        
+        return Response(
+            content=sql,
+            media_type="application/sql",
+            headers={"Content-Disposition": 'attachment; filename="export.sql"'},
+        )
+    else:
+        return RedirectResponse(
+            '/home',
+            status_code=int(302)
+        )
+        
