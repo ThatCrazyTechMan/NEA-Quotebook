@@ -38,7 +38,6 @@ templates = Jinja2Templates(directory="templates")
 
 @app.get("/quote/{quote_id}", response_class=HTMLResponse)
 async def quote(request: Request, quote_id: int):
-    print(f"quote(): Invoked")
     quote_exists = await functions.quoteExistsFromID(quote_id)
 
     if quote_exists:
@@ -61,18 +60,13 @@ async def quote(request: Request, quote_id: int):
 
 @app.post("/submit", response_class=HTMLResponse)
 async def submit(request: Request, author: Annotated[str, Form()], quote: Annotated[str, Form()],
-                 context: Annotated[str, Form()],
-                 quote_date: Annotated[str, Form()]):
-    print(f"submit(): INvoked")
+                 context: Annotated[str, Form()], quote_date: Annotated[str, Form()]):
 
     user_status = await functions.isRequestLoggedIn(request)
-    print(f"submit(): user_status={user_status}")
 
     if user_status is True:
         if not await functions.quoteExists(quote, author):
             user_id = await functions.getIDFromSession(request)
-            print(f"submit(): user_id={user_id}, type={type(user_id)}")
-
             new_id = await functions.appendToQuote(author, quote, quote_date, context, user_id)
             return RedirectResponse(
                 '/quote/' + str(new_id),
@@ -100,7 +94,6 @@ async def home(request: Request):
     most_liked = await functions.getMostLiked()
 
     user_id = await functions.getIDFromSession(request)
-    print(f"home(): user_id={user_id}, type={type(user_id)}")
     username_result = await functions.getUsernameFromID(user_id)
 
     if username_result is None:
@@ -258,6 +251,26 @@ async def like(request: Request, quote_id: Annotated[str, Form()]):
             status_code=int(302)
         )
 
+@app.get("/report/{quote_id}", response_class=HTMLResponse)
+async def report(request: Request, quote_id):
+            return templates.TemplateResponse(
+                    request,
+                    "report.html",
+                    {"title": "All Quotes", "quote_id": quote_id},
+                )
+
+@app.post("/report-quote", response_class=HTMLResponse)
+async def reportQuote(request: Request, quote_id: Annotated[int, Form()], reason: Annotated[str, Form()]):
+    user_id = await functions.getIDFromSession(request)
+    if await functions.quoteExistsFromID(quote_id) and await functions.isLoggedIn(user_id) and uuid.UUID(user_id) not in await functions.getReporters(quote_id):
+        confirmation = await functions.reportQuote(quote_id, user_id, reason)
+        print(confirmation)
+
+    return RedirectResponse(
+        '/quote/' + str(quote_id),
+        status_code=int(302)
+    )
+        
 
 @app.get("/admin", response_class=HTMLResponse)
 async def admin(request: Request):
@@ -266,11 +279,13 @@ async def admin(request: Request):
 
         all_quotes = await functions.getAllQuotes()
         all_users = await functions.getAllUsers()
+        reported_quotes = await functions.getReportedQuotes()
+        print(reported_quotes)
 
         return templates.TemplateResponse(
             request,
             "admin.html",
-            {"title": "Admin", "quotes": all_quotes, "users": all_users},
+            {"title": "Admin", "quotes": all_quotes, "users": all_users, "reported": reported_quotes},
         )
     else:
         return RedirectResponse(
