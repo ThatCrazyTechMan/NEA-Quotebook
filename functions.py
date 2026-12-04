@@ -12,18 +12,22 @@ logging.basicConfig(level=logging.INFO,
 
 
 async def getQuoteFromAuthor(author):
-    session = databaseConnector.get_session()
-    try:
-        sql_query = "SELECT * FROM quote WHERE author = :author"
-        stmt = text(sql_query)
-        POM_quotes_results = session.execute(stmt, {"author": author})
-        quotes_from_pom = POM_quotes_results.all()
-        return quotes_from_pom
-    except SQLAlchemyError as e:
-        logging.error(f"Error from getting quotes from author from DB: {e}")
+    if author is None:
+        logging.error("No author passed into getQuoteFromAuthor()")
         return None
-    finally:
-        session.close()
+    else:
+        try:
+            session = databaseConnector.get_session()
+            sql_query = "SELECT * FROM quote WHERE author = :author"
+            stmt = text(sql_query)
+            POM_quotes_results = session.execute(stmt, {"author": author})
+            quotes_from_pom = POM_quotes_results.all()
+            return quotes_from_pom
+        except SQLAlchemyError as e:
+            logging.error(f"Error from getting quotes from author from DB: {e}")
+            return None
+        finally:
+            session.close()
 
 
 async def getRandomAuthor():
@@ -56,22 +60,37 @@ async def getRandomQuote():
             session.close()
 
 async def appendToQuote(author, quote, quote_date, context, user_id):
-    try:
-        session = databaseConnector.get_session()
-        sql_query = "INSERT INTO quote(author, content, quote_date, context, user_id) VALUES(:author, :content, :quote_date, :context, :user_id) RETURNING quote_id"
-        stmt = text(sql_query)
-        result = session.execute(stmt, {"author": author, "content": quote, "quote_date": quote_date, "context": context, "user_id": user_id})
-        new_id=result.scalar_one()
-        session.commit()
-        return new_id
-    except SQLAlchemyError as e:
-        logging.error(f"Error adding quote to DB: {e}")
+    missing = []
+    for i in [author, quote, quote_date, context, user_id]:
+        if i is None:
+            missing.append(i)
+
+    if not missing:
+        try:
+            session = databaseConnector.get_session()
+            sql_query = "INSERT INTO quote(author, content, quote_date, context, user_id) VALUES(:author, :content, :quote_date, :context, :user_id) RETURNING quote_id"
+            stmt = text(sql_query)
+            result = session.execute(stmt, {"author": author, "content": quote, "quote_date": quote_date, "context": context, "user_id": user_id})
+            new_id=result.scalar_one()
+            session.commit()
+            return new_id
+        except SQLAlchemyError as e:
+            logging.error(f"Error adding quote to DB: {e}")
+            return None
+        finally:
+                session.close()
+    else:
+        logging.error(f"Missing parameters for appendToQuote(): {missing}")
         return None
-    finally:
-            session.close()
+
 
 async def quoteExists(content, author):
-    try:
+    for i in [author, quote, quote_date, context, user_id]:
+        if i is None:
+            missing.append(i)
+
+    if not missing:
+        try:
            session = databaseConnector.get_session()
            sql_query = "SELECT COUNT(*) FROM quote WHERE content = :content AND author = :author"
            stmt = text(sql_query)
@@ -87,11 +106,13 @@ async def quoteExists(content, author):
                 logging.error(f"Duplicate quotes found, quote ID = {quote_id}")
            else:
                return False
-    except SQLAlchemyError as e:
-        logging.error(f"Error checking if quote exists in DB: {e}")
-        return False
-    finally:
-            session.close()
+        except SQLAlchemyError as e:
+            logging.error(f"Error checking if quote exists in DB: {e}")
+            return False
+        finally:
+                session.close()
+    else:
+        logging.error(f"Missing parameters for quoteExists(): {missing}")
 
 async def quoteExistsFromID(quote_id):
     try:
