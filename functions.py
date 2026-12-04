@@ -621,4 +621,21 @@ async def getReportedQuotes():
         return reported_quotes
      except SQLAlchemyError as e:
           logging.error(f"Error getting all reported quotes from DB: {e}")
+     finally:
+          session.close()
+
+
+async def clearReports(quote_id):
+    try:
+        session = databaseConnector.get_session()
         
+        sql_query = "DELETE FROM reports WHERE quote_id = :quote_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"quote_id": quote_id})
+        
+        session.commit()
+    except SQLAlchemyError as e:
+        logging.error(f"Error clearing all reported quote with ID from DB: {e}")
+        session.rollback()
+    finally:
+         session.close()

@@ -294,7 +294,7 @@ async def admin(request: Request):
         )
 
 @app.post("/delete-user", response_class=HTMLResponse)
-async def deleteuser(request: Request, delete_id: Annotated[str, Form()]):
+async def deleteUser(request: Request, delete_id: Annotated[str, Form()]):
     user_id = await functions.getIDFromSession(request)
     if await functions.checkIfUserExistsUserID(delete_id) and await functions.isRequestLoggedIn(request) and await functions.isAdmin(user_id):
             confirmation = await functions.removeUser(delete_id)
@@ -303,6 +303,21 @@ async def deleteuser(request: Request, delete_id: Annotated[str, Form()]):
                 '/admin',
                 status_code=int(302)
             )
+    else:
+        return RedirectResponse(
+            '/home',
+            status_code=int(302)
+        )
+
+@app.post("/clear-reports", response_class=HTMLResponse)
+async def clearReports(request: Request, quote_id: Annotated[str, Form()]):
+    user_id = await functions.getIDFromSession(request)
+    if await functions.quoteExistsFromID(quote_id) and await functions.isLoggedIn(user_id):
+        await functions.clearReports(quote_id)
+        return RedirectResponse(
+                    '/admin',
+                    status_code=int(302)
+                )
     else:
         return RedirectResponse(
             '/home',
