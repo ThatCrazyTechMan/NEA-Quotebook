@@ -3,7 +3,7 @@ import databaseConnector
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 import logging
-import traceback
+import uuid
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -12,18 +12,22 @@ logging.basicConfig(level=logging.INFO,
 
 
 async def getQuoteFromAuthor(author):
-    session = databaseConnector.get_session()
-    try:
-        sql_query = "SELECT * FROM quote WHERE author = :author"
-        stmt = text(sql_query)
-        POM_quotes_results = session.execute(stmt, {"author": author})
-        quotes_from_pom = POM_quotes_results.all()
-        return quotes_from_pom
-    except SQLAlchemyError as e:
-        logging.error(f"Error from getting quotes from author from DB: {e}")
+    if author is None:
+        logging.error("No author passed into getQuoteFromAuthor()")
         return None
-    finally:
-        session.close()
+    else:
+        try:
+            session = databaseConnector.get_session()
+            sql_query = "SELECT * FROM quote WHERE author = :author"
+            stmt = text(sql_query)
+            POM_quotes_results = session.execute(stmt, {"author": author})
+            quotes_from_pom = POM_quotes_results.all()
+            return quotes_from_pom
+        except SQLAlchemyError as e:
+            logging.error(f"Error from getting quotes from author from DB: {e}")
+            return None
+        finally:
+            session.close()
 
 
 async def getRandomAuthor():
@@ -53,26 +57,41 @@ async def getRandomQuote():
         logging.error(f"Error from getting random quote from DB: {e}")
         return None
     finally:
-            session.close()
+        session.close()
 
 async def appendToQuote(author, quote, quote_date, context, user_id):
-    print(f"appendToQuote(): user_id: {user_id}, type: {type(user_id)}")
-    try:
-        session = databaseConnector.get_session()
-        sql_query = "INSERT INTO quote(author, content, quote_date, context, user_id) VALUES(:author, :content, :quote_date, :context, :user_id) RETURNING quote_id"
-        stmt = text(sql_query)
-        result = session.execute(stmt, {"author": author, "content": quote, "quote_date": quote_date, "context": context, "user_id": user_id})
-        new_id=result.scalar_one()
-        session.commit()
-        return new_id
-    except SQLAlchemyError as e:
-        logging.error(f"Error adding quote to DB: {e}")
-        return None
-    finally:
-            session.close()
+    missing = []
+    for i in [author, quote, quote_date, context, user_id]:
+        if i is None:
+            missing.append(i)
 
-async def quoteExists(content, author):
-    try:
+    if not missing:
+        try:
+            session = databaseConnector.get_session()
+            sql_query = "INSERT INTO quote(author, content, quote_date, context, user_id) VALUES(:author, :content, :quote_date, :context, :user_id) RETURNING quote_id"
+            stmt = text(sql_query)
+            result = session.execute(stmt, {"author": author, "content": quote, "quote_date": quote_date, "context": context, "user_id": user_id})
+            new_id=result.scalar_one()
+            session.commit()
+            return new_id
+        except SQLAlchemyError as e:
+            logging.error(f"Error adding quote to DB: {e}")
+            return None
+        finally:
+                session.close()
+    else:
+        logging.error(f"Missing parameters for appendToQuote(): {missing}")
+        return None
+
+
+async def quoteExists(author, content, quote_date, context, user_id):
+    missing = []
+    for i in [author, content, quote_date, context, user_id]:
+        if i is None:
+            missing.append(i)
+
+    if not missing:
+        try:
            session = databaseConnector.get_session()
            sql_query = "SELECT COUNT(*) FROM quote WHERE content = :content AND author = :author"
            stmt = text(sql_query)
@@ -88,11 +107,13 @@ async def quoteExists(content, author):
                 logging.error(f"Duplicate quotes found, quote ID = {quote_id}")
            else:
                return False
-    except SQLAlchemyError as e:
-        logging.error(f"Error checking if quote exists in DB: {e}")
-        return False
-    finally:
-            session.close()
+        except SQLAlchemyError as e:
+            logging.error(f"Error checking if quote exists in DB: {e}")
+            return False
+        finally:
+                session.close()
+    else:
+        logging.error(f"Missing parameters for quoteExists(): {missing}")
 
 async def quoteExistsFromID(quote_id):
     try:
@@ -333,9 +354,9 @@ async def removeQuote(quote_id):
 async def createUser(password_hash: str, username: str):
     try:
         session = databaseConnector.get_session()
-        sql_query = "INSERT INTO users(username, password_hash) VALUES (:username, :password_hash)"
+        sql_query = "INSERT INTO users(username, password_hash, type) VALUES (:username, :password_hash, :type)"
         stmt = text(sql_query)
-        session.execute(stmt, {"username": username, "password_hash": password_hash})
+        session.execute(stmt, {"username": username, "password_hash": password_hash, "type": 'user'})
         session.commit()
         print(f"{username} created!!")
     except SQLAlchemyError as e:
@@ -349,7 +370,7 @@ async def likeQuote(quote_id, user_id):
         session = databaseConnector.get_session()
         sql_query = "INSERT INTO likes(quote_id, user_id) VALUES (:quote_id, :user_id)"
         stmt = text(sql_query)
-        session.execute(stmt, {"quote_id": quote_id, "user_id": user_id})
+        session.execute(stmt, {"quote_id": quote_id, "user_id": uuid.UUID(user_id)})
         session.commit()
         return f"quote {quote_id} liked by user id: {user_id}"
     except SQLAlchemyError as e:
@@ -447,14 +468,12 @@ async def getMostLiked():
             session.close()
 
 async def isAdmin(user_id):
-    print(f"isAdmin(): user_id={user_id}")
     if await getUserRole(user_id) == "admin":
         return True
     else:
          return False
 
 async def getUserRole(user_id):
-        print(f"getUserRole(): user_id={user_id}, type={type(user_id)}")
         if user_id is None:
             return "anonymous"
         else:
@@ -467,20 +486,9 @@ async def getUserRole(user_id):
                 return user_type
             except SQLAlchemyError as e:
                 logging.error(f"Error getting user role from DB: {e}")
-                print(f"getUserRole(): {traceback.format_exc()}")
                 return "anonymous"
             finally:
-                    session.close()
-
-async def isRequestLoggedIn(request):
-    try:
-         if await getIDFromSession(request):
-            return True
-         else:
-              return False
-    except KeyError:
-         return False
-
+                session.close()
 
 async def getAllUsers():
      try:
@@ -540,7 +548,6 @@ async def getIDFromSession(request):
           return None
 
 async def isLoggedIn(user_id):
-     print(f"isLoggedIn(): user_id={user_id}")
      if await getUserRole(user_id) != "anonymous":
           return True
      else:

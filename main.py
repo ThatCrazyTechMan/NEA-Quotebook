@@ -38,18 +38,30 @@ templates = Jinja2Templates(directory="templates")
 
 @app.get("/quote/{quote_id}", response_class=HTMLResponse)
 async def quote(request: Request, quote_id):
-    print(f"quote(): Invoked")
     quote_exists = await functions.quoteExistsFromID(quote_id)
 
     if quote_exists:
         quote = await functions.getQuote(quote_id)
         relateds = await functions.getRelated(quote)
         likes = await functions.getLikeCount(quote_id)
-        user_status = await functions.isRequestLoggedIn(request)
+
+        user_id = await functions.getIDFromSession(request)
+
+        if user_id is None:
+            role = 'anonymous'
+        else:
+            role = await functions.getUserRole(user_id)
+
         return templates.TemplateResponse(
             request,
             "quote.html",
-            {"title": "quote", "quote": quote, "related": relateds, "quote_id": quote_id, "likes": likes, "status": user_status},
+            {
+                "title": "quote", 
+                "quote": quote, 
+                "related": relateds, 
+                "quote_id": quote_id, 
+                "likes": likes, 
+                "role": role},
         )
     else:
         return RedirectResponse(
@@ -63,16 +75,12 @@ async def quote(request: Request, quote_id):
 async def submit(request: Request, author: Annotated[str, Form()], quote: Annotated[str, Form()],
                  context: Annotated[str, Form()],
                  quote_date: Annotated[str, Form()]):
-    print(f"submit(): INvoked")
 
-    user_status = await functions.isRequestLoggedIn(request)
-    print(f"submit(): user_status={user_status}")
+    user_id = await functions.getIDFromSession(request)
+    role = await functions.getUserRole(user_id)
 
-    if user_status is True:
-        if not await functions.quoteExists(quote, author):
-            user_id = await functions.getIDFromSession(request)
-            print(f"submit(): user_id={user_id}, type={type(user_id)}")
-
+    if role != 'anonymous': 
+        if not await functions.quoteExists(author, quote, quote_date, context, user_id):
             new_id = await functions.appendToQuote(author, quote, quote_date, context, user_id)
             return RedirectResponse(
                 '/quote/' + str(new_id),
@@ -100,24 +108,29 @@ async def home(request: Request):
     most_liked = await functions.getMostLiked()
 
     user_id = await functions.getIDFromSession(request)
-    print(f"home(): user_id={user_id}, type={type(user_id)}")
-    username_result = await functions.getUsernameFromID(user_id)
-
-    if username_result is None:
-        username = ""
-    else:
-        username = ", "+str(username_result)
-
-    role = await functions.isAdmin(user_id)
-    user_logged_in = await functions.isLoggedIn(user_id)
+    if user_id is None:
+        role="anonymous"
+        username=None
+    else: # user is logged in - might be user or admin
+        role = await functions.getUserRole(user_id)
+        username = await functions.getUsernameFromID(user_id)
 
     todays_date = date.today().isoformat()
 
     return templates.TemplateResponse(
         request,
         "home.html",
-        {"title": "Home", "rand": rand_quote, "person_of_month": person_of_month, "POM_quotes": quotes_from_pom, "username": username, "most_liked": most_liked, "date": todays_date, "status": user_logged_in, "role": role},
+        {
+            "title": "Home", 
+            "rand": rand_quote, 
+            "person_of_month": person_of_month, 
+            "POM_quotes": quotes_from_pom, 
+            "username": username, 
+            "most_liked": most_liked, 
+            "date": todays_date, 
+            "role": role},
     )
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     return RedirectResponse(
@@ -239,26 +252,21 @@ async def delete(request: Request, quote_id: Annotated[str, Form()]):
 
 @app.post("/like", response_class=HTMLResponse)
 async def like(request: Request, quote_id: Annotated[str, Form()]):
-    if await functions.quoteExistsFromID(quote_id):
-        user_id = await functions.getIDFromSession(request)
-        if not await functions.isLiked(quote_id, user_id) and await functions.isRequestLoggedIn(request):
-            confirmation = await functions.likeQuote(quote_id, user_id)
-            return RedirectResponse(
-                '/quote/' + str(quote_id),
-                status_code=int(302)
-            )
-        else:
-            return RedirectResponse(
-                '/quote/' + str(quote_id),
-                status_code=int(302)
-            )
-    else:
-        return RedirectResponse(
-            '/home',
-            status_code=int(302)
-        )
+    user_id = await functions.getIDFromSession(request)
+    if user_id is not None:
+        if await functions.quoteExistsFromID(quote_id):
+            if not await functions.isLiked(quote_id, user_id):
+                confirmation = await functions.likeQuote(quote_id, user_id)
+
+    return RedirectResponse(
+        '/quote/' + str(quote_id),
+        status_code=int(302)
+    )
 
 
+
+        
+       
 @app.get("/admin", response_class=HTMLResponse)
 async def admin(request: Request):
     user_id = await functions.getIDFromSession(request)
@@ -281,9 +289,12 @@ async def admin(request: Request):
 @app.post("/delete-user", response_class=HTMLResponse)
 async def deleteuser(request: Request, delete_id: Annotated[str, Form()]):
     user_id = await functions.getIDFromSession(request)
-    if await functions.checkIfUserExistsUserID(delete_id) and await functions.isRequestLoggedIn(request) and await functions.isAdmin(user_id):
-            confirmation = await functions.removeUser(delete_id)
-            print(confirmation)
+    if user_id is not None:
+        if await functions.isAdmin(user_id):
+            if await functions.checkIfUserExistsUserID(delete_id):
+                confirmation = await functions.removeUser(delete_id)
+                print(confirmation)
+
             return RedirectResponse(
                 '/admin',
                 status_code=int(302)
