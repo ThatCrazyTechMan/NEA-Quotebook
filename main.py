@@ -37,7 +37,7 @@ app.add_middleware(
 templates = Jinja2Templates(directory="templates")
 
 @app.get("/quote/{quote_id}", response_class=HTMLResponse)
-async def quote(request: Request, quote_id: int):
+async def quote(request: Request, quote_id):
     print(f"quote(): Invoked")
     quote_exists = await functions.quoteExistsFromID(quote_id)
 
