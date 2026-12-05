@@ -51,10 +51,12 @@
         <div class="row py-4">
             <div class="col d-flex align-items-center gap-3">
                 <b>Likes: {{ likes }}</b>
-                    <form action="/like" method="POST" class="d-flex">
-                        <input type="hidden" name="quote_id" value="{{ quote_id }}">
-                        <button type="submit" class="btn btn-outline-success btn-sm rounded-4">Like quote</button>
-                    </form>
+                <form action="/like" method="POST" class="d-flex gap-3">
+                    <input type="hidden" name="quote_id" value="{{ quote_id }}">
+                    <button type="submit" class="btn btn-outline-success btn-xs rounded-4">Like quote</button>
+                    <a href="/report/{{ quote_id}}" class="btn rounded-4 btm-xs btn-outline-danger">Report quote</a>
+                </form>
+                                        
             </div>
         </div>
         {% endif %}

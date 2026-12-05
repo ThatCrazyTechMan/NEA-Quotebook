@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 import templates
+from fastapi import Response, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import FastAPI, Request, Form, Response
@@ -263,6 +264,26 @@ async def like(request: Request, quote_id: Annotated[str, Form()]):
         status_code=int(302)
     )
 
+@app.get("/report/{quote_id}", response_class=HTMLResponse)
+async def report(request: Request, quote_id):
+            return templates.TemplateResponse(
+                    request,
+                    "report.html",
+                    {"title": "All Quotes", "quote_id": quote_id},
+                )
+
+@app.post("/report-quote", response_class=HTMLResponse)
+async def reportQuote(request: Request, quote_id: Annotated[uuid.UUID, Form()], reason: Annotated[str, Form()]):
+    user_id = await functions.getIDFromSession(request)
+    if await functions.quoteExistsFromID(quote_id) and await functions.isLoggedIn(user_id) and not await functions.isReported(quote_id, user_id):
+        confirmation = await functions.reportQuote(quote_id, user_id, reason)
+        print(confirmation)
+
+    return RedirectResponse(
+        '/quote/' + str(quote_id),
+        status_code=int(302)
+    )
+        
 
 
         
@@ -274,11 +295,14 @@ async def admin(request: Request):
 
         all_quotes = await functions.getAllQuotes()
         all_users = await functions.getAllUsers()
+        reported_quotes = await functions.getReportedQuotes()
+        print(f"Reported quotes: {reported_quotes}")
+        print(f"Type of reported quotes: {type(reported_quotes)}")
 
         return templates.TemplateResponse(
             request,
             "admin.html",
-            {"title": "Admin", "quotes": all_quotes, "users": all_users},
+            {"title": "Admin", "quotes": all_quotes, "users": all_users, "reported": reported_quotes},
         )
     else:
         return RedirectResponse(
@@ -287,7 +311,7 @@ async def admin(request: Request):
         )
 
 @app.post("/delete-user", response_class=HTMLResponse)
-async def deleteuser(request: Request, delete_id: Annotated[str, Form()]):
+async def deleteUser(request: Request, delete_id: Annotated[str, Form()]):
     user_id = await functions.getIDFromSession(request)
     if user_id is not None:
         if await functions.isAdmin(user_id):
@@ -304,6 +328,22 @@ async def deleteuser(request: Request, delete_id: Annotated[str, Form()]):
             '/home',
             status_code=int(302)
         )
+
+@app.post("/clear-reports", response_class=HTMLResponse)
+async def clearReports(request: Request, quote_id: Annotated[str, Form()]):
+    user_id = await functions.getIDFromSession(request)
+    if await functions.quoteExistsFromID(quote_id) and await functions.isLoggedIn(user_id):
+        await functions.clearReports(quote_id)
+        return RedirectResponse(
+                    '/admin',
+                    status_code=int(302)
+                )
+    else:
+        return RedirectResponse(
+            '/home',
+            status_code=int(302)
+        )
+
 
 @app.get("/export", response_class=HTMLResponse)
 async def exportDatabase(request: Request):

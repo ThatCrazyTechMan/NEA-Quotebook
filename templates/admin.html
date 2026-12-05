@@ -25,9 +25,53 @@
     </div>
     <div class="container py-4">
         <div class="p-5 rounded-4 shadow-lg">
+            <h2>Reported quotes</h2>
+            {% for r in reported %}
+                <div class="col-auto py-2">
+                    <div class="card rounded-4">
+                        <div class="card-body">
+                            <div class="row g-4">
+                                <div class="col-8">
+                                    <h4 class="text-truncate">{{r.content}}</h4>
+                                </div>
+                                <div class="col align-text-center text-end">
+                                    <h5 class="text-truncate">{{r.report_reason}}</h5>
+                                </div>
+                                <span>
+                                    <div class="row align-items-center gap-1">
+                                        <a href="/quote/{{r.quote_id}}" class="btn btn-sm btn-primary col-auto rounded-4">Go to quote</a>
+                                        <div class="col-auto">
+                                            <form action="/delete" method="POST">
+                                                <input type="hidden" name="quote_id" value="{{ r.quote_id }}">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-4">Delete quote</button>
+                                            </form>
+                                        </div>
+                                        <div class="col-auto">
+                                            <form action="/clear-reports" method="POST">
+                                                <input type="hidden" name="quote_id" value="{{ r.quote_id }}">
+                                                <button type="submit" class="btn btn-outline-warning btn-sm rounded-4">Clear reports</button>
+                                            </form>
+                                        </div>
+                                        <div class="col-auto">
+                                            <p class="text-truncate align-items-center text-end">Number of reports: {{r.quote_count}}</p>
+                                        </div>
+                                    </div>
+                                </span>    
+                            </div>
+                        </div>
+                        <div class="card-footer text-muted">
+                            <div class="row">
+                                <div class="col">
+                                    <p class="text-end">- {{r.author}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
             <h2>Quotes</h2>
                 {% for q in quotes %}
-                <div class="col">
+                <div class="col py-2">
                     <div class="card rounded-4">
                         <div class="card-body">
                             <div class="row g-4">

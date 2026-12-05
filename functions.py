@@ -334,6 +334,9 @@ async def removeQuote(quote_id):
         stmt = text(sql_query)
         session.execute(stmt, {"quote_id": quote_id})
 
+        sql_query = "DELETE FROM reports WHERE quote_id = :quote_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"quote_id": quote_id})
 
         sql_query = "DELETE FROM quote WHERE quote_id = :quote_id"
         stmt = text(sql_query)
@@ -378,14 +381,40 @@ async def likeQuote(quote_id, user_id):
     finally:
             session.close()
 
+async def reportQuote(quote_id, user_id, reason):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "INSERT INTO reports(quote_id, user_id, reason) VALUES (:quote_id, :user_id, :reason)"
+        stmt = text(sql_query)
+        session.execute(stmt, {"quote_id": quote_id, "user_id": user_id, "reason": reason})
+        session.commit()
+        return f"quote {quote_id} reported by user id: {user_id} for reason: {reason}"
+    except SQLAlchemyError as e:
+        logging.error(f"Error reporting quote in DB: {e}")
+    finally:
+        session.close()
+
 async def getLikeCount(quote_id):
     try:
         session = databaseConnector.get_session()
         sql_query = "SELECT COUNT(*) FROM likes WHERE quote_id = :quote_id"
         stmt = text(sql_query)
-        num_likes_results = session.execute(stmt, {"quote_id": quote_id})
-        num_likes = num_likes_results.scalar_one()
-        return num_likes
+        num_reports_results = session.execute(stmt, {"quote_id": quote_id})
+        num_reports = num_reports_results.scalar_one()
+        return num_reports
+    except SQLAlchemyError as e:
+        logging.error(f"Error fetching report count in DB: {e}")
+    finally:
+            session.close()
+
+async def getReportCount(quote_id):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT COUNT(*) FROM reports WHERE quote_id = :quote_id"
+        stmt = text(sql_query)
+        num_reports_results = session.execute(stmt, {"quote_id": quote_id})
+        num_reports = num_reports_results.scalar_one()
+        return num_reports
     except SQLAlchemyError as e:
         logging.error(f"Error fetching like count in DB: {e}")
     finally:
@@ -404,6 +433,21 @@ async def getLikers(quote_id):
     finally:
             session.close()
 
+async def getReporters(quote_id):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT user_id FROM reports WHERE quote_id = :quote_id"
+        stmt = text(sql_query)
+        user_id_results = session.execute(stmt, {"quote_id": quote_id})
+        user_ids = user_id_results.scalars().all()
+        print(f"Users that have reported this quote: {user_ids}")
+        print(f"type of reported users: {type(user_ids)}")
+        return user_ids
+    except SQLAlchemyError as e:
+        logging.error(f"Error fetching reporters for quote in DB: {e}")
+    finally:
+            session.close()
+
 
 async def isLiked(quote_id, user_id):
     try:
@@ -418,6 +462,22 @@ async def isLiked(quote_id, user_id):
             return False
     except SQLAlchemyError as e:
         logging.error(f"Error checking if quote is liked in DB: {e}")
+    finally:
+            session.close()
+
+async def isReported(quote_id, user_id):
+    try:
+        session = databaseConnector.get_session()
+        sql_query = "SELECT COUNT(*) FROM reports WHERE user_id = :user_id AND quote_id = :quote_id"
+        stmt = text(sql_query)
+        isReportedCount_results = session.execute(stmt, {"user_id": user_id, "quote_id": quote_id})
+        isReportedCount = isReportedCount_results.scalar_one()
+        if isReportedCount != 0:
+            return True
+        else:
+            return False
+    except SQLAlchemyError as e:
+        logging.error(f"Error checking if quote is reported in DB: {e}")
     finally:
             session.close()
 
@@ -509,6 +569,7 @@ async def removeUser(user_id):
     try:
         print(f"{user_id} requested to be deleted")
         session = databaseConnector.get_session()
+
         sql_query = "DELETE FROM likes WHERE user_id = :user_id"
         stmt = text(sql_query)
         session.execute(stmt, {"user_id": user_id})
@@ -516,6 +577,12 @@ async def removeUser(user_id):
         stmt = text(sql_query)
         session.execute(stmt, {"user_id": user_id})
 
+        sql_query = "DELETE FROM reports WHERE user_id = :user_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"user_id": user_id})
+        sql_query = "DELETE FROM reports WHERE quote_id IN (SELECT quote_id FROM quote WHERE user_id = :user_id)"
+        stmt = text(sql_query)
+        session.execute(stmt, {"user_id": user_id})
 
         sql_query = "DELETE FROM quote WHERE user_id = :user_id"
         stmt = text(sql_query)
@@ -552,3 +619,34 @@ async def isLoggedIn(user_id):
           return True
      else:
           return False
+
+
+async def getReportedQuotes():
+     try:
+        session = databaseConnector.get_session()
+          
+        sql_query = "SELECT quote.quote_id, quote.content, quote.author, COUNT(*) as quote_count, string_agg(DISTINCT reports.reason, ', ') as report_reason FROM reports JOIN quote ON reports.quote_id = quote.quote_id GROUP BY quote.quote_id ORDER BY quote_count DESC"
+        stmt = text(sql_query)
+        reported_quotes_results = session.execute(stmt)
+        reported_quotes = reported_quotes_results.all()
+        return reported_quotes
+     except SQLAlchemyError as e:
+          logging.error(f"Error getting all reported quotes from DB: {e}")
+     finally:
+          session.close()
+
+
+async def clearReports(quote_id):
+    try:
+        session = databaseConnector.get_session()
+        
+        sql_query = "DELETE FROM reports WHERE quote_id = :quote_id"
+        stmt = text(sql_query)
+        session.execute(stmt, {"quote_id": quote_id})
+        
+        session.commit()
+    except SQLAlchemyError as e:
+        logging.error(f"Error clearing all reported quote with ID from DB: {e}")
+        session.rollback()
+    finally:
+         session.close()
