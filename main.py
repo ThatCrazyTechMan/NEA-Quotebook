@@ -240,7 +240,7 @@ async def delete(request: Request, quote_id: Annotated[str, Form()]):
 @app.post("/like", response_class=HTMLResponse)
 async def like(request: Request, quote_id: Annotated[str, Form()]):
     if await functions.quoteExistsFromID(quote_id):
-        user_id = uuid.UUID(await functions.getIDFromSession(request))
+        user_id = await functions.getIDFromSession(request)
         if not await functions.isLiked(quote_id, user_id) and await functions.isRequestLoggedIn(request):
             confirmation = await functions.likeQuote(quote_id, user_id)
             return RedirectResponse(
