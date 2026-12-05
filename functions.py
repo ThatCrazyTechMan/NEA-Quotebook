@@ -190,21 +190,21 @@ async def getUsernameFromID(user_id):
         if user_id is None:
              return None
         else:
-            try:
-                if await checkIfUserExistsUserID(user_id):
+            if await checkIfUserExistsUserID(user_id):
+                try:
                     session = databaseConnector.get_session()
                     sql_query = "SELECT username FROM users WHERE user_id = :user_id"
                     stmt = text(sql_query)
                     username_result = session.execute(stmt, {"user_id": user_id})
                     username = username_result.scalar_one()
                     return username
-                else:
+                except SQLAlchemyError as e:
+                    logging.error(f"Error fetching username with ID from DB: {e}")
                     return None
-            except SQLAlchemyError as e:
-                logging.error(f"Error fetching username with ID from DB: {e}")
+                finally:
+                        session.close()
+            else:
                 return None
-            finally:
-                    session.close()
 
 async def getUser_IDFromUsername(username):
     try:
