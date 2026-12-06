@@ -1,4 +1,8 @@
-DROP TABLE IF EXISTS users, quote, likes;
+DROP TABLE IF EXISTS reports;
+DROP TABLE IF EXISTS likes;
+DROP TABLE IF EXISTS quote;
+DROP TABLE IF EXISTS users;
+
 CREATE TABLE IF NOT EXISTS users(user_id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
                    username VARCHAR(20) NOT NULL,
                    password_hash VARCHAR(64) NOT NULL,
