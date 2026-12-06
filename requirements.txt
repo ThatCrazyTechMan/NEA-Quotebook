@@ -1,0 +1,10 @@
+sqlalchemy
+psycopg[binary]
+fastapi
+uvicorn
+jinja2
+python-multipart
+python-dotenv
+sqlalchemy-utils
+starlette-session-middleware
+itsdangerous
