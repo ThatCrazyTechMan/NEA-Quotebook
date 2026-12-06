@@ -1,1 +1,5 @@
 .DS_Store
+.idea/
+__pycache__/
+bootstrap-6.0.0-alpha.1-dist/
+python/__pycache__/
