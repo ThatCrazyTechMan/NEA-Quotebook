@@ -22,9 +22,9 @@ RUN chmod +x /usr/local/bin/start.sh
 
 
 ENV POSTGRES_USER=quotebook \
-    POSTGRES_PASSWORD=changeme \
+    POSTGRES_PASSWORD=banana \
     POSTGRES_DB=quotebook
-ENV DATABASE_URL="postgresql+psycopg://quotebook:changeme@localhost:5432/quotebook"
+ENV DATABASE_URL="postgresql+psycopg://quotebook:banana@localhost:5432/quotebook"
 
 
 ENV APP_CMD="uvicorn main:app --host 0.0.0.0 --port 8000"
