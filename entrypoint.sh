@@ -8,6 +8,8 @@ docker-entrypoint.sh postgres \
   -c maintenance_work_mem=16MB
 
 
-sleep 10
+until pg_isready; do
+  sleep 1;
+  done
 
 gosu appuser sh -c "$APP_CMD"
