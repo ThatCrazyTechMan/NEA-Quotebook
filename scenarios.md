@@ -1,4 +1,4 @@
-# Test scenarios
+~~~~# Test scenarios
 ## Users
 #### 1. Admin user login + logout
 1. Log in as kabirmarathe
@@ -116,5 +116,5 @@ See scenarios: Quotes and Likes
 6. Get Fly app ID
 7. Destroy fly app
 8. Fly launch app
-9. Log in and run all other tests
+9. Log in and run all other tests~~~~
 

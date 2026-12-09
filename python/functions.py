@@ -595,7 +595,7 @@ async def removeUser(user_id):
         session.commit()
         return f"User of ID: '{user_id}' removed successfully!"
     except SQLAlchemyError as e:
-        logging.error(f"Error removing quote from DB: {e}")
+        logging.error(f"Error removing user from DB: {e}")
         session.rollback()
         return f"User of ID: '{user_id}' failed to remove!"
     finally:

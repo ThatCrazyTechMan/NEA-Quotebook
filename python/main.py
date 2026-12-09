@@ -350,7 +350,7 @@ async def exportDatabase(request: Request):
     user_id = await functions.getIDFromSession(request)
     if await functions.isAdmin(user_id):
         sql = await export.exportQuotes()
-        
+
         return Response(
             content=sql,
             media_type="application/sql",
