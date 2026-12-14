@@ -8,10 +8,8 @@ logging.basicConfig(level=logging.INFO,
                     )
 
 async def exportQuotes():
-
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
-        
         sql_query = "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name"
         stmt = text(sql_query)
         table_names = session.execute(stmt).scalars().all()

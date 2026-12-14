@@ -1,21 +1,10 @@
-import json
-import random
-from datetime import date
-from pathlib import Path
-
-from sqlalchemy.dialects.mysql import insert
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
 import templates
-from fastapi import Response, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import FastAPI, Request, Form, Response
 from fastapi.templating import Jinja2Templates
-from typing import Annotated, Any
-import databaseConnector
-from sqlalchemy import text, Row
+from typing import Annotated
 import hashlib
 from starlette.middleware.sessions import SessionMiddleware
 import functions, export
@@ -27,7 +16,7 @@ logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
                     )
 
-# FastAPI App for Quotebook
+
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.add_middleware(
@@ -112,7 +101,7 @@ async def home(request: Request):
     if user_id is None:
         role="anonymous"
         username=None
-    else: # user is logged in - might be user or admin
+    else:
         role = await functions.getUserRole(user_id)
         username = await functions.getUsernameFromID(user_id)
 
@@ -151,8 +140,8 @@ async def login(request: Request):
 
 @app.post("/user", response_class=HTMLResponse)
 async def user(request: Request, username: Annotated[str, Form()]):
-    user_count = await functions.checkIfUserExistsUsername(username)
-    if user_count == 0:
+    user_exists = await functions.checkIfUserExistsUsername(username)
+    if not user_exists:
         return templates.TemplateResponse(
             request,
             "signup.html",
@@ -184,21 +173,21 @@ async def signin(request: Request, username: Annotated[str, Form()], password: A
         )
 
 @app.post("/signup", response_class=HTMLResponse)
-async def signin(request: Request, username: Annotated[str, Form()], password1: Annotated[str, Form()], password2: Annotated[str, Form()]):
+async def signup(request: Request, username: Annotated[str, Form()], password1: Annotated[str, Form()], password2: Annotated[str, Form()]):
     if password1 != password2:
         return templates.TemplateResponse(
             request,
             "signup.html",
             {"title": "Signup", "username": username}
         )
-    else:
+    elif not await functions.checkIfUserExistsUsername(username):
         password_hash = hashlib.sha256(password1.encode()).hexdigest()
         await functions.createUser(password_hash, username)
-        return RedirectResponse(
-            '/login',
-            status_code=int(302)
 
-        )
+    return RedirectResponse(
+        '/login',
+        status_code=int(302)
+    )
 
 @app.get("/logout", response_class=HTMLResponse)
 async def logout(request: Request):
@@ -254,10 +243,10 @@ async def delete(request: Request, quote_id: Annotated[str, Form()]):
 @app.post("/like", response_class=HTMLResponse)
 async def like(request: Request, quote_id: Annotated[str, Form()]):
     user_id = await functions.getIDFromSession(request)
-    if user_id is not None:
+    if await functions.isLoggedIn(user_id):
         if await functions.quoteExistsFromID(quote_id):
             if not await functions.isLiked(quote_id, user_id):
-                confirmation = await functions.likeQuote(quote_id, user_id)
+                await functions.likeQuote(quote_id, user_id)
 
     return RedirectResponse(
         '/quote/' + str(quote_id),
@@ -296,8 +285,6 @@ async def admin(request: Request):
         all_quotes = await functions.getAllQuotes()
         all_users = await functions.getAllUsers()
         reported_quotes = await functions.getReportedQuotes()
-        print(f"Reported quotes: {reported_quotes}")
-        print(f"Type of reported quotes: {type(reported_quotes)}")
 
         return templates.TemplateResponse(
             request,
@@ -345,7 +332,7 @@ async def clearReports(request: Request, quote_id: Annotated[str, Form()]):
         )
 
 
-@app.get("/export", response_class=HTMLResponse)
+@app.get("/export", response_class=Response)
 async def exportDatabase(request: Request):
     user_id = await functions.getIDFromSession(request)
     if await functions.isAdmin(user_id):

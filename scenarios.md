@@ -8,7 +8,7 @@
 5. Check greeting
 6. Check admin button
 
-#### 2. Dreate new user signup
+#### 2. Create new user signup
 1. Create new user
 2. Log in as new user
 3. Check greeting
