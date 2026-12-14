@@ -16,8 +16,8 @@ async def getQuoteFromAuthor(author):
         logging.error("No author passed into getQuoteFromAuthor()")
         return None
     else:
+        session = databaseConnector.get_session()
         try:
-            session = databaseConnector.get_session()
             sql_query = "SELECT * FROM quote WHERE author = :author"
             stmt = text(sql_query)
             POM_quotes_results = session.execute(stmt, {"author": author})
@@ -31,8 +31,8 @@ async def getQuoteFromAuthor(author):
 
 
 async def getRandomAuthor():
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT AUTHOR FROM quote ORDER BY RANDOM() LIMIT 1"
         stmt = text(sql_query)
         POM_result = session.execute(stmt)
@@ -46,8 +46,8 @@ async def getRandomAuthor():
 
 
 async def getRandomQuote():
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT * FROM quote ORDER BY RANDOM() LIMIT 1"
         stmt = text(sql_query)
         rand_quote_result = session.execute(stmt)
@@ -66,8 +66,8 @@ async def appendToQuote(author, quote, quote_date, context, user_id):
             missing.append(i)
 
     if not missing:
+        session = databaseConnector.get_session()
         try:
-            session = databaseConnector.get_session()
             sql_query = "INSERT INTO quote(author, content, quote_date, context, user_id) VALUES(:author, :content, :quote_date, :context, :user_id) RETURNING quote_id"
             stmt = text(sql_query)
             result = session.execute(stmt, {"author": author, "content": quote, "quote_date": quote_date, "context": context, "user_id": user_id})
@@ -91,33 +91,37 @@ async def quoteExists(author, content, quote_date, context, user_id):
             missing.append(i)
 
     if not missing:
+        session = databaseConnector.get_session()
         try:
-           session = databaseConnector.get_session()
            sql_query = "SELECT COUNT(*) FROM quote WHERE content = :content AND author = :author"
            stmt = text(sql_query)
            result = session.execute(stmt, {"author": author, "content": content})
            result = result.scalar_one()
+
            sql_query = "SELECT quote_id FROM quote WHERE content = :content AND author = :author"
            stmt = text(sql_query)
            quote_id_results = session.execute(stmt, {"author": author, "content": content})
            quote_id = quote_id_results.scalar_one()
+
            if result != 0:
                return True
-           elif result < 1:
+           elif result > 1:
                 logging.error(f"Duplicate quotes found, quote ID = {quote_id}")
+                return True
            else:
                return False
         except SQLAlchemyError as e:
             logging.error(f"Error checking if quote exists in DB: {e}")
-            return False
+            return True
         finally:
                 session.close()
     else:
         logging.error(f"Missing parameters for quoteExists(): {missing}")
+        return True
 
 async def quoteExistsFromID(quote_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT COUNT(*) FROM quote WHERE quote_id = :quote_id"
         stmt = text(sql_query)
         result = session.execute(stmt, {"quote_id": quote_id})
@@ -134,13 +138,12 @@ async def quoteExistsFromID(quote_id):
 
 
 async def searchQuotes(search):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         search = f"%{search}%"
         sql_query = "SELECT * FROM quote WHERE content ILIKE :search OR author ILIKE :search"
         stmt = text(sql_query)
         result = session.execute(stmt, {"search": search})
-        session.commit()
         return result.all()
     except SQLAlchemyError as e:
         logging.error(f"Error searching quotes from DB: {e}")
@@ -149,8 +152,8 @@ async def searchQuotes(search):
             session.close()
 
 async def getRelated(quote):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT content FROM quote WHERE author = :author AND quote_id <> :quote_id"
         stmt = text(sql_query)
         relateds_result = session.execute(stmt, {"author": quote.author, "quote_id": quote.quote_id})
@@ -164,8 +167,8 @@ async def getRelated(quote):
 
 
 async def getQuote(quote_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT * FROM quote WHERE quote_id = :quote_id"
         stmt = text(sql_query)
         db_result = session.execute(stmt, {"quote_id": quote_id})
@@ -178,8 +181,8 @@ async def getQuote(quote_id):
             session.close()
 
 async def getQuoteFromAuthor(author):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT * FROM quote WHERE author = :author"
         stmt = text(sql_query)
         POM_quotes_results = session.execute(stmt, {"author": author})
@@ -193,8 +196,8 @@ async def getQuoteFromAuthor(author):
 
 
 async def getRandomAuthor():
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT AUTHOR FROM quote ORDER BY RANDOM() LIMIT 1"
         stmt = text(sql_query)
         POM_result = session.execute(stmt)
@@ -212,8 +215,8 @@ async def getUsernameFromID(user_id):
              return None
         else:
             if await checkIfUserExistsUserID(user_id):
+                session = databaseConnector.get_session()
                 try:
-                    session = databaseConnector.get_session()
                     sql_query = "SELECT username FROM users WHERE user_id = :user_id"
                     stmt = text(sql_query)
                     username_result = session.execute(stmt, {"user_id": user_id})
@@ -228,8 +231,8 @@ async def getUsernameFromID(user_id):
                 return None
 
 async def getUser_IDFromUsername(username):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT user_id FROM users WHERE username = :username"
         stmt = text(sql_query)
         user_id_result = session.execute(stmt, {"username": username})
@@ -244,8 +247,8 @@ async def getUser_IDFromUsername(username):
 
 
 async def getRandomQuote():
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT * FROM quote ORDER BY RANDOM() LIMIT 1"
         stmt = text(sql_query)
         rand_quote_result = session.execute(stmt)
@@ -258,8 +261,8 @@ async def getRandomQuote():
             session.close()
 
 async def getAllQuotes():
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT * FROM quote"
         stmt = text(sql_query)
         quotes_result = session.execute(stmt)
@@ -273,12 +276,12 @@ async def getAllQuotes():
 
 
 
-async def checkIfUserExistsUsername(username: str):
+async def checkIfUserExistsUsername(username):
         if username is None:
             return False
         else:
+            session = databaseConnector.get_session()
             try:
-                session = databaseConnector.get_session()
                 sql_query = "SELECT COUNT(*) FROM users WHERE username = :username"
                 stmt = text(sql_query)
                 user_result = session.execute(stmt, {"username": username})
@@ -297,13 +300,13 @@ async def checkIfUserExistsUserID(user_id):
         if user_id is None:
             return False
         else:
+            session = databaseConnector.get_session()
             try:
-                session = databaseConnector.get_session()
                 sql_query = "SELECT COUNT(*) FROM users WHERE user_id = :user_id"
                 stmt = text(sql_query)
                 user_result = session.execute(stmt, {"user_id": user_id})
                 user_count = user_result.scalar_one()
-                if user_count != 0:
+                if user_count == 1:
                     return True
                 else:
                     return False
@@ -314,8 +317,8 @@ async def checkIfUserExistsUserID(user_id):
                     session.close()
 
 async def findUserFromUsernameAndPasswordHash(password_hash: str, username: str):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT * FROM users WHERE username = :username AND :password_hash = password_hash"
         stmt = text(sql_query)
         signin_result = session.execute(stmt, {"username": username, "password_hash": password_hash})
@@ -328,8 +331,8 @@ async def findUserFromUsernameAndPasswordHash(password_hash: str, username: str)
             session.close()
 
 async def removeQuote(quote_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "DELETE FROM likes WHERE quote_id = :quote_id"
         stmt = text(sql_query)
         session.execute(stmt, {"quote_id": quote_id})
@@ -354,9 +357,9 @@ async def removeQuote(quote_id):
 
 
 
-async def createUser(password_hash: str, username: str):
+async def createUser(password_hash, username):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "INSERT INTO users(username, password_hash, type) VALUES (:username, :password_hash, :type)"
         stmt = text(sql_query)
         session.execute(stmt, {"username": username, "password_hash": password_hash, "type": 'user'})
@@ -369,8 +372,8 @@ async def createUser(password_hash: str, username: str):
 
 
 async def likeQuote(quote_id, user_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "INSERT INTO likes(quote_id, user_id) VALUES (:quote_id, :user_id)"
         stmt = text(sql_query)
         session.execute(stmt, {"quote_id": quote_id, "user_id": uuid.UUID(user_id)})
@@ -378,12 +381,13 @@ async def likeQuote(quote_id, user_id):
         return f"quote {quote_id} liked by user id: {user_id}"
     except SQLAlchemyError as e:
         logging.error(f"Error liking quote in DB: {e}")
+        return f"quote {quote_id} attempted to be liked by user id: {user_id} but it failed!!"
     finally:
             session.close()
 
 async def reportQuote(quote_id, user_id, reason):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "INSERT INTO reports(quote_id, user_id, reason) VALUES (:quote_id, :user_id, :reason)"
         stmt = text(sql_query)
         session.execute(stmt, {"quote_id": quote_id, "user_id": user_id, "reason": reason})
@@ -395,21 +399,21 @@ async def reportQuote(quote_id, user_id, reason):
         session.close()
 
 async def getLikeCount(quote_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT COUNT(*) FROM likes WHERE quote_id = :quote_id"
         stmt = text(sql_query)
-        num_reports_results = session.execute(stmt, {"quote_id": quote_id})
-        num_reports = num_reports_results.scalar_one()
-        return num_reports
+        num_likes_results = session.execute(stmt, {"quote_id": quote_id})
+        num_likes = num_likes_results.scalar_one()
+        return num_likes
     except SQLAlchemyError as e:
         logging.error(f"Error fetching report count in DB: {e}")
     finally:
             session.close()
 
 async def getReportCount(quote_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT COUNT(*) FROM reports WHERE quote_id = :quote_id"
         stmt = text(sql_query)
         num_reports_results = session.execute(stmt, {"quote_id": quote_id})
@@ -421,8 +425,8 @@ async def getReportCount(quote_id):
             session.close()
 
 async def getLikers(quote_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT user_id FROM likes WHERE quote_id = :quote_id"
         stmt = text(sql_query)
         user_id_results = session.execute(stmt, {"quote_id": quote_id})
@@ -434,14 +438,13 @@ async def getLikers(quote_id):
             session.close()
 
 async def getReporters(quote_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT user_id FROM reports WHERE quote_id = :quote_id"
         stmt = text(sql_query)
         user_id_results = session.execute(stmt, {"quote_id": quote_id})
         user_ids = user_id_results.scalars().all()
-        print(f"Users that have reported this quote: {user_ids}")
-        print(f"type of reported users: {type(user_ids)}")
+
         return user_ids
     except SQLAlchemyError as e:
         logging.error(f"Error fetching reporters for quote in DB: {e}")
@@ -450,8 +453,8 @@ async def getReporters(quote_id):
 
 
 async def isLiked(quote_id, user_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT COUNT(*) FROM likes WHERE user_id = :user_id AND quote_id = :quote_id"
         stmt = text(sql_query)
         isLikedCount_results = session.execute(stmt, {"user_id": user_id, "quote_id": quote_id})
@@ -466,8 +469,8 @@ async def isLiked(quote_id, user_id):
             session.close()
 
 async def isReported(quote_id, user_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT COUNT(*) FROM reports WHERE user_id = :user_id AND quote_id = :quote_id"
         stmt = text(sql_query)
         isReportedCount_results = session.execute(stmt, {"user_id": user_id, "quote_id": quote_id})
@@ -482,9 +485,9 @@ async def isReported(quote_id, user_id):
             session.close()
 
 async def unlikeQuote(user_id, quote_id):
+    session = databaseConnector.get_session()
     try:
         if await isLiked(quote_id, user_id):
-            session = databaseConnector.get_session()
             sql_query = ""
             stmt = text(sql_query)
             user_type_results = session.execute(stmt, {"user_id": user_id})
@@ -500,8 +503,8 @@ async def unlikeQuote(user_id, quote_id):
             session.close()
 
 async def getPOM():
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT quote.author FROM likes JOIN quote ON likes.quote_id = quote.quote_id WHERE quote.user_id IS NOT NULL GROUP BY quote.author ORDER BY COUNT(*) DESC LIMIT 1"
         stmt = text(sql_query)
         POM_results = session.execute(stmt)
@@ -514,8 +517,8 @@ async def getPOM():
             session.close()
 
 async def getMostLiked():
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
         sql_query = "SELECT quote.quote_id, quote.content FROM quote JOIN likes ON quote.quote_id = likes.quote_id GROUP BY quote.quote_id ORDER BY COUNT(*) DESC, quote.quote_id LIMIT 5"
         stmt = text(sql_query)
         most_liked_results = session.execute(stmt)
@@ -537,8 +540,8 @@ async def getUserRole(user_id):
         if user_id is None:
             return "anonymous"
         else:
+            session = databaseConnector.get_session()
             try:
-                session = databaseConnector.get_session()
                 sql_query = "SELECT type FROM users WHERE user_id = :user_id"
                 stmt = text(sql_query)
                 user_type_results = session.execute(stmt, {"user_id": user_id})
@@ -551,24 +554,23 @@ async def getUserRole(user_id):
                 session.close()
 
 async def getAllUsers():
-     try:
-         session = databaseConnector.get_session()
+    session = databaseConnector.get_session()
+    try:
          sql_query = "SELECT username, user_id FROM users"
          stmt = text(sql_query)
          users_results = session.execute(stmt)
          users = users_results.all()
          return users
-     except SQLAlchemyError as e:
+    except SQLAlchemyError as e:
          logging.error(f"Error getting all users from DB: {e}")
          return False
-     finally:
-             session.close()
-
+    finally:
+        session.close()
 
 async def removeUser(user_id):
+    session = databaseConnector.get_session()
     try:
         print(f"{user_id} requested to be deleted")
-        session = databaseConnector.get_session()
 
         sql_query = "DELETE FROM likes WHERE user_id = :user_id"
         stmt = text(sql_query)
@@ -622,9 +624,8 @@ async def isLoggedIn(user_id):
 
 
 async def getReportedQuotes():
+     session = databaseConnector.get_session()
      try:
-        session = databaseConnector.get_session()
-          
         sql_query = "SELECT quote.quote_id, quote.content, quote.author, COUNT(*) as quote_count, string_agg(DISTINCT reports.reason, ', ') as report_reason FROM reports JOIN quote ON reports.quote_id = quote.quote_id GROUP BY quote.quote_id ORDER BY quote_count DESC"
         stmt = text(sql_query)
         reported_quotes_results = session.execute(stmt)
@@ -637,9 +638,8 @@ async def getReportedQuotes():
 
 
 async def clearReports(quote_id):
+    session = databaseConnector.get_session()
     try:
-        session = databaseConnector.get_session()
-        
         sql_query = "DELETE FROM reports WHERE quote_id = :quote_id"
         stmt = text(sql_query)
         session.execute(stmt, {"quote_id": quote_id})
