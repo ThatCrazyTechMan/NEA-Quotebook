@@ -17,3 +17,8 @@ INSERT INTO users (user_id, username, password_hash, type) VALUES('378c4770-59cc
 INSERT INTO users (user_id, username, password_hash, type) VALUES('d3bc2da1-f4bb-4654-af95-226fcfd1cbe3', 'puran', 'd5217b4034b56d47f48fac529ce90db2d37959f63fd0d3f0c4ac2f260d2b35cf', 'user');
 INSERT INTO users (user_id, username, password_hash, type) VALUES('03445e18-18ad-4169-bd43-2f5b426a8558', 'matcha', '7413d1adc7c7bce12a6c95d1935db73d4876007a0d2f71847e6b1949f8813d15', 'user');
 INSERT INTO users (user_id, username, password_hash, type) VALUES('90222498-9293-48fd-a2ec-7d5be7228478', 'IzzyB', '11edfbadc59829021c711955030ff955bc9cf0229ed57f418b0c62fa7b37e2a5', 'user');
+INSERT INTO users (user_id, username, password_hash, type) VALUES('493557bd-dae1-4df6-830c-d373d6606209', 'userA', 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', 'user');
+INSERT INTO users (user_id, username, password_hash, type) VALUES('1a99ca82-19bb-4122-980a-212acac9cb56', 'userB', '3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d', 'user');
+INSERT INTO users (user_id, username, password_hash, type) VALUES('9755ed7d-b6ce-4733-90e4-dfc4bf97ab61', 'userC', '2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6', 'user');
+INSERT INTO users (user_id, username, password_hash, type) VALUES('97c388a7-d6c9-436c-b54b-dc371df0b2d7', 'newuser', '11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437', 'user');
+INSERT INTO users (user_id, username, password_hash, type) VALUES('21b5c0a3-2af9-412e-83b1-5d01f984ee14', 'newuser2', 'd504f01608b7a8b04349a9ccf4630f4917e67cc4eb6803da31ed503e04a00c68', 'user');
