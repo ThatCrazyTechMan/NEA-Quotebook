@@ -1,8 +1,7 @@
 #!/bin/bash
 set -e
 
-# Start Postgres via the official entrypoint (handles initdb on first run).
-# Small footprint settings for a single user.
+
 docker-entrypoint.sh postgres \
   -c max_connections=10 \
   -c shared_buffers=32MB \
